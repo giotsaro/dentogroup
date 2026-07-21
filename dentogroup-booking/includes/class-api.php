@@ -1,0 +1,211 @@
+<?php
+/**
+ * DGB_API — REST endpoints
+ */
+class DGB_API {
+
+    public static function init(){
+        add_action('rest_api_init',[__CLASS__,'register']);
+    }
+
+    public static function register(){
+        $ns = 'dcb/v1';
+        $auth = [__CLASS__,'auth'];
+
+        // Public booking (rate limited)
+        register_rest_route($ns,'/public/book',['methods'=>'POST','callback'=>[__CLASS__,'public_book'],'permission_callback'=>'__return_true']);
+
+        // Admin CRUD
+        register_rest_route($ns,'/bookings',          ['methods'=>'GET',   'callback'=>[__CLASS__,'list_bookings'],   'permission_callback'=>$auth]);
+        register_rest_route($ns,'/bookings',          ['methods'=>'POST',  'callback'=>[__CLASS__,'create_booking'],  'permission_callback'=>$auth]);
+        register_rest_route($ns,'/bookings/(?P<id>\d+)',['methods'=>'GET', 'callback'=>[__CLASS__,'get_booking'],     'permission_callback'=>$auth]);
+        register_rest_route($ns,'/bookings/(?P<id>\d+)',['methods'=>'PUT', 'callback'=>[__CLASS__,'update_booking'],  'permission_callback'=>$auth]);
+        register_rest_route($ns,'/bookings/(?P<id>\d+)',['methods'=>'DELETE','callback'=>[__CLASS__,'delete_booking'],'permission_callback'=>$auth]);
+        register_rest_route($ns,'/bookings/(?P<id>\d+)/status',['methods'=>'PUT','callback'=>[__CLASS__,'update_status'],'permission_callback'=>$auth]);
+        register_rest_route($ns,'/stats',             ['methods'=>'GET',   'callback'=>[__CLASS__,'stats'],           'permission_callback'=>$auth]);
+        register_rest_route($ns,'/wa-url/(?P<id>\d+)',['methods'=>'GET','callback'=>[__CLASS__,'wa_url'],'permission_callback'=>$auth]);
+        register_rest_route($ns,'/working-hours',['methods'=>'GET','callback'=>[__CLASS__,'working_hours'],'permission_callback'=>'__return_true']);
+    }
+
+    public static function auth(){ return current_user_can('manage_options'); }
+
+    // ── Public booking (rate limited: 3 per IP per 24h) ─────────────────────
+    public static function public_book(WP_REST_Request $req){
+        $ip = $_SERVER['REMOTE_ADDR']??'0.0.0.0';
+        if(!DGB_DB::check_rate_limit($ip)){
+            return new WP_Error('rate_limit',
+                __('ძალიან ბევრი მოთხოვნა. 24 საათში სულ 3 ჩაწერაა შესაძლებელი.','dgb'),
+                ['status'=>429]
+            );
+        }
+
+        $data = $req->get_json_params()?:$req->get_params();
+        $name  = sanitize_text_field($data['patient_name']??'');
+        $phone = sanitize_text_field($data['phone']??'');
+        $date  = sanitize_text_field($data['date']??'');
+
+        if(!$name||!$phone||!$date){
+            return new WP_Error('validation',
+                __('სახელი, ტელეფონი და თარიღი სავალდებულოა','dgb'),
+                ['status'=>422]
+            );
+        }
+        // Verify nonce from theme form
+        if(!empty($data['nonce'])&&!wp_verify_nonce($data['nonce'],'dentogroup_booking_nonce')){
+            return new WP_Error('nonce','Invalid nonce',['status'=>403]);
+        }
+
+        $data['status'] = 'pending';
+        $id = DGB_DB::insert($data);
+        if(!$id) return new WP_Error('db','Failed to save',['status'=>500]);
+
+        $booking = (array)DGB_DB::get($id);
+        // Notify admin
+        DGB_Email::send_admin_new($booking);
+
+        return rest_ensure_response([
+            'success' => true,
+            'message' => __('ვიზიტი წარმატებით დაჯავშნილია! 24 საათის განმავლობაში დაგიკავშირდებით.','dgb'),
+        ]);
+    }
+
+    // ── List ─────────────────────────────────────────────────────────────────
+    public static function list_bookings(WP_REST_Request $req){
+        $args = [
+            'view'      => sanitize_text_field($req->get_param('view')?:'upcoming'),
+            'search'    => sanitize_text_field($req->get_param('search')?:''),
+            'status'    => sanitize_text_field($req->get_param('status')?:''),
+            'date'      => sanitize_text_field($req->get_param('date')?:''),
+            'date_from' => sanitize_text_field($req->get_param('date_from')?:''),
+            'date_to'   => sanitize_text_field($req->get_param('date_to')?:''),
+        ];
+        return rest_ensure_response(['data'=>DGB_DB::get_all($args)]);
+    }
+
+    // ── Get single ───────────────────────────────────────────────────────────
+    public static function get_booking(WP_REST_Request $req){
+        $b = DGB_DB::get((int)$req['id']);
+        if(!$b) return new WP_Error('not_found','Not found',['status'=>404]);
+        return rest_ensure_response((array)$b);
+    }
+
+    // ── Create ───────────────────────────────────────────────────────────────
+    public static function create_booking(WP_REST_Request $req){
+        $data = $req->get_json_params()?:$req->get_params();
+        $id   = DGB_DB::insert($data);
+        if(!$id) return new WP_Error('db','Failed',['status'=>500]);
+        $booking = (array)DGB_DB::get($id);
+
+        // If created with 'confirmed' status → fire notification immediately
+        if(($data['status']??'') === 'confirmed'){
+            do_action('dgb_booking_confirmed', $booking);
+        }
+        return rest_ensure_response(['success'=>true,'id'=>$id,'data'=>$booking]);
+    }
+
+    // ── Update ───────────────────────────────────────────────────────────────
+    public static function update_booking(WP_REST_Request $req){
+        $data = $req->get_json_params()?:$req->get_params();
+        DGB_DB::update((int)$req['id'],$data);
+        return rest_ensure_response(['success'=>true,'data'=>(array)DGB_DB::get((int)$req['id'])]);
+    }
+
+    // ── Update status (triggers notifications if confirmed) ──────────────────
+    public static function update_status(WP_REST_Request $req){
+        $data   = $req->get_json_params()?:$req->get_params();
+        $status = sanitize_text_field($data['status']??'');
+        $result = DGB_DB::update_status((int)$req['id'],$status);
+        if(!$result) return new WP_Error('invalid','Invalid status',['status'=>400]);
+        return rest_ensure_response(['success'=>true,'data'=>(array)DGB_DB::get((int)$req['id'])]);
+    }
+
+    // ── Delete ───────────────────────────────────────────────────────────────
+    public static function delete_booking(WP_REST_Request $req){
+        DGB_DB::delete((int)$req['id']);
+        return rest_ensure_response(['success'=>true]);
+    }
+
+    // ── Stats ─────────────────────────────────────────────────────────────────
+    public static function stats(WP_REST_Request $req){
+        $today = current_time('Y-m-d');
+        return rest_ensure_response([
+            'total'     => DGB_DB::count(),
+            'today'     => DGB_DB::count(['date'=>$today]),
+            'upcoming'  => DGB_DB::count(['view'=>'upcoming']),
+            'history'   => DGB_DB::count(['view'=>'history']),
+            'pending'   => DGB_DB::count(['status'=>'pending']),
+            'confirmed' => DGB_DB::count(['status'=>'confirmed']),
+            'done'      => DGB_DB::count(['status'=>'done']),
+            'cancelled' => DGB_DB::count(['status'=>'cancelled']),
+        ]);
+    }
+
+    // ── Email template CRUD ──────────────────────────────────────────────────
+    public static function get_template(WP_REST_Request $req){
+        $lang = sanitize_text_field($req->get_param('lang')?:'ka');
+        $type = sanitize_text_field($req->get_param('type')?:'confirmed');
+        $key  = DGB_Email::OPT_TPL_PREFIX.$lang.'_'.$type;
+        $subj = get_option($key.'_subject','');
+        $body = get_option($key.'_body','');
+        if(!$subj || !$body){
+            $def  = DGB_Email::get_default_template($lang,$type);
+            return rest_ensure_response(['subject'=>$def['subject'],'body'=>$def['body'],'is_default'=>true]);
+        }
+        return rest_ensure_response(['subject'=>$subj,'body'=>$body,'is_default'=>false]);
+    }
+
+    public static function save_template(WP_REST_Request $req){
+        $p    = $req->get_json_params()?:$req->get_params();
+        $lang = sanitize_text_field($p['lang']??'ka');
+        $type = sanitize_text_field($p['type']??'confirmed');
+        $key  = DGB_Email::OPT_TPL_PREFIX.$lang.'_'.$type;
+        update_option($key.'_subject', sanitize_text_field($p['subject']??''));
+        update_option($key.'_body',    wp_kses_post($p['body']??''));
+        return rest_ensure_response(['success'=>true]);
+    }
+
+    public static function reset_template(WP_REST_Request $req){
+        $lang = sanitize_text_field($req->get_param('lang')?:'ka');
+        $type = sanitize_text_field($req->get_param('type')?:'confirmed');
+        $key  = DGB_Email::OPT_TPL_PREFIX.$lang.'_'.$type;
+        delete_option($key.'_subject');
+        delete_option($key.'_body');
+        $def = DGB_Email::get_default_template($lang,$type);
+        return rest_ensure_response(['success'=>true,'subject'=>$def['subject'],'body'=>$def['body']]);
+    }
+
+    // ── Serve ICS file ───────────────────────────────────────────────────────
+    public static function serve_ics(WP_REST_Request $req){
+        $id = (int)$req['id'];
+        // Simple token verification: hash of booking id + secret
+        $token    = sanitize_text_field($req->get_param('t')?:'');
+        $expected = substr(md5($id.wp_salt('auth')),0,12);
+        if($token !== $expected){
+            return new WP_Error('invalid','Invalid token',['status'=>403]);
+        }
+        $b = DGB_DB::get($id);
+        if(!$b) return new WP_Error('not_found','Not found',['status'=>404]);
+        $ics = DGB_Email::build_ics((array)$b);
+        if(!$ics) return new WP_Error('ics','Could not generate ICS',['status'=>500]);
+
+        // Output directly
+        header('Content-Type: text/calendar; charset=utf-8');
+        header('Content-Disposition: attachment; filename="dentogroup-appointment.ics"');
+        header('Cache-Control: no-cache');
+        echo $ics;
+        exit;
+    }
+
+    // ── Working hours (public) ───────────────────────────────────────────────
+    public static function working_hours(){
+        return rest_ensure_response(DGB_DB::get_working_hours());
+    }
+
+    // ── WhatsApp click URL ────────────────────────────────────────────────────
+    public static function wa_url(WP_REST_Request $req){
+        $b = DGB_DB::get((int)$req['id']);
+        if(!$b) return new WP_Error('not_found','Not found',['status'=>404]);
+        $type = sanitize_text_field($req->get_param('type')?:'confirmed');
+        return rest_ensure_response(['url'=>DGB_Notify::get_wa_url((array)$b,$type)]);
+    }
+}

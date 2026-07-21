@@ -1,0 +1,116 @@
+/* ========================================
+   DentoGroup Booking — Frontend Form CSS
+   ======================================== */
+.dcb-form-wrap {
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.dcb-form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.8rem;
+  margin-bottom: 24px;
+  color: #1a2332;
+}
+
+.dcb-form {
+  background: #fff;
+  border: 0.5px solid rgba(0,0,0,0.08);
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 24px rgba(26,111,168,0.08);
+}
+
+.dcb-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.dcb-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dcb-field--full {
+  grid-column: 1 / -1;
+}
+
+.dcb-field label {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7a8d;
+  letter-spacing: 0.3px;
+}
+
+.dcb-field input,
+.dcb-field select,
+.dcb-field textarea {
+  padding: 10px 14px;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 8px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: #1a2332;
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.dcb-field input:focus,
+.dcb-field select:focus,
+.dcb-field textarea:focus {
+  border-color: #1a6fa8;
+  box-shadow: 0 0 0 3px rgba(26,111,168,0.1);
+}
+
+.dcb-status {
+  padding: 12px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+.dcb-status.success {
+  background: #e8f7f2;
+  color: #085041;
+  border: 1px solid #86efac;
+}
+
+.dcb-status.error {
+  background: #fee2e2;
+  color: #7f1d1d;
+  border: 1px solid #fca5a5;
+}
+
+.dcb-submit-btn {
+  width: 100%;
+  padding: 13px;
+  background: #1a6fa8;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.dcb-submit-btn:hover {
+  background: #0d4f7c;
+  transform: translateY(-1px);
+}
+
+.dcb-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+@media (max-width: 600px) {
+  .dcb-form { padding: 20px; }
+  .dcb-form-grid { grid-template-columns: 1fr; }
+}

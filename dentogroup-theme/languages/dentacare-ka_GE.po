@@ -1,0 +1,88 @@
+# DentoGroup Georgian Translation
+# Copyright (C) 2025 DentoGroup
+# This file is distributed under the same license as the DentoGroup package.
+# Translator: DentoGroup Team
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DentoGroup 1.0.0\n"
+"POT-Creation-Date: 2025-01-01 00:00+0000\n"
+"PO-Revision-Date: 2025-01-01 00:00+0000\n"
+"Last-Translator: DentoGroup Team <info@dentogroup.ge>\n"
+"Language-Team: Georgian\n"
+"Language: ka_GE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit\n"
+"X-Domain: dentacare\n"
+
+msgid "Skip to content"
+msgstr "კონტენტზე გადასვლა"
+
+msgid "Primary Menu"
+msgstr "მთავარი მენიუ"
+
+msgid "Book Now"
+msgstr "ჩაწერა"
+
+msgid "Open menu"
+msgstr "მენიუს გახსნა"
+
+msgid "Language Switcher"
+msgstr "ენის გადართვა"
+
+msgid "Call us"
+msgstr "დარეკვა"
+
+msgid "Mobile navigation"
+msgstr "მობილური ნავიგაცია"
+
+msgid "Back to top"
+msgstr "მაღლა"
+
+msgid "Services"
+msgstr "სერვისები"
+
+msgid "All Services"
+msgstr "ყველა სერვისი"
+
+msgid "Doctors"
+msgstr "ექიმები"
+
+msgid "All Doctors"
+msgstr "ყველა ექიმი"
+
+msgid "Testimonials"
+msgstr "შეფასებები"
+
+msgid "All Testimonials"
+msgstr "ყველა შეფასება"
+
+msgid "ვიზიტის წარმატებით დაჯავშნილია!"
+msgstr "ვიზიტი წარმატებით დაჯავშნილია!"
+
+msgid "გაგზავნა..."
+msgstr "გაგზავნა..."
+
+msgid "კლინიკის ინფორმაცია"
+msgstr "კლინიკის ინფორმაცია"
+
+msgid "საკონტაქტო ინფო"
+msgstr "საკონტაქტო ინფორმაცია"
+
+msgid "ფერები"
+msgstr "ფერები"
+
+msgid "Add widgets here."
+msgstr "ვიჯეტების დამატება."
+
+msgid "Footer Widget Area"
+msgstr "Footer-ის ვიჯეტები"
+
+msgid "Footer widget area."
+msgstr "Footer-ის ვიჯეტების ზონა."
+
+msgid "Sidebar"
+msgstr "გვერდითა ზოლი"

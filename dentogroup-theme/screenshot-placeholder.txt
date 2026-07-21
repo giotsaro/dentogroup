@@ -1,0 +1,2 @@
+Replace this file with a 1200x900px screenshot.png of your theme.
+WordPress displays it in Appearance > Themes.

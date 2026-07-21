@@ -1,0 +1,71 @@
+# DentoGroup Russian Translation
+# Copyright (C) 2025 DentoGroup
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DentoGroup 1.0.0\n"
+"Language: ru_RU\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: dentacare\n"
+
+msgid "კონტენტზე გადასვლა"
+msgstr "Перейти к содержимому"
+
+msgid "მთავარი მენიუ / Primary Menu / Главное меню"
+msgstr "Главное меню"
+
+msgid "ჩაწერა"
+msgstr "Записаться"
+
+msgid "მენიუს გახსნა"
+msgstr "Открыть меню"
+
+msgid "ენის გადართვა"
+msgstr "Переключение языка"
+
+msgid "ვიზიტის ჩაწერა"
+msgstr "Записаться на приём"
+
+msgid "ვიზიტის დაჯავშნა"
+msgstr "Запись на приём"
+
+msgid "სახელი *"
+msgstr "Имя *"
+
+msgid "გვარი *"
+msgstr "Фамилия *"
+
+msgid "ტელეფონი *"
+msgstr "Телефон *"
+
+msgid "ელ-ფოსტა"
+msgstr "Эл. почта"
+
+msgid "სერვისი"
+msgstr "Услуга"
+
+msgid "სასურველი თარიღი"
+msgstr "Предпочтительная дата"
+
+msgid "სასურველი დრო"
+msgstr "Предпочтительное время"
+
+msgid "შენიშვნა"
+msgstr "Примечание"
+
+msgid "ვეთანხმები კონფიდენციალობის პოლიტიკას"
+msgstr "Я согласен с политикой конфиденциальности"
+
+msgid "გაგზავნა..."
+msgstr "Отправка..."
+
+msgid "ბლოგში დაბრუნება"
+msgstr "Назад к блогу"
+
+msgid "კონფიდენციალობა"
+msgstr "Конфиденциальность"
+
+msgid "პირობები"
+msgstr "Условия использования"

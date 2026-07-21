@@ -1,0 +1,65 @@
+# DentoGroup English Translation
+# Copyright (C) 2025 DentoGroup
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: DentoGroup 1.0.0\n"
+"Language: en_US\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: dentacare\n"
+
+msgid "კონტენტზე გადასვლა"
+msgstr "Skip to content"
+
+msgid "მთავარი მენიუ / Primary Menu / Главное меню"
+msgstr "Primary Menu"
+
+msgid "ჩაწერა"
+msgstr "Book Now"
+
+msgid "მენიუს გახსნა"
+msgstr "Open menu"
+
+msgid "ენის გადართვა"
+msgstr "Language Switcher"
+
+msgid "ვიზიტის ჩაწერა"
+msgstr "Book Appointment"
+
+msgid "ვიზიტის დაჯავშნა"
+msgstr "Book an Appointment"
+
+msgid "სახელი *"
+msgstr "First Name *"
+
+msgid "გვარი *"
+msgstr "Last Name *"
+
+msgid "ტელეფონი *"
+msgstr "Phone *"
+
+msgid "ელ-ფოსტა"
+msgstr "Email"
+
+msgid "სერვისი"
+msgstr "Service"
+
+msgid "სასურველი თარიღი"
+msgstr "Preferred Date"
+
+msgid "სასურველი დრო"
+msgstr "Preferred Time"
+
+msgid "შენიშვნა"
+msgstr "Additional Notes"
+
+msgid "ვეთანხმები კონფიდენციალობის პოლიტიკას"
+msgstr "I agree to the Privacy Policy"
+
+msgid "გაგზავნა..."
+msgstr "Sending..."
+
+msgid "ბლოგში დაბრუნება"
+msgstr "Back to Blog"

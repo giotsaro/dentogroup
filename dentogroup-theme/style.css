@@ -1,0 +1,316 @@
+/*
+Theme Name: DentoGroup
+Theme URI: https://dentogroup.ge
+Author: DentoGroup Team
+Author URI: https://dentogroup.ge
+Description: სტომატოლოგიური კლინიკის პროფესიონალური WordPress თემა სამი ენის მხარდაჭერით (ქართული, ინგლისური, რუსული). A professional dental clinic WordPress theme with trilingual support (Georgian, English, Russian).
+Version: 1.0.0
+Requires at least: 6.0
+Tested up to: 6.5
+Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: http://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: dentogroup
+Tags: dental, medical, clinic, multilingual, responsive, georgian
+*/
+
+/* ========================================
+   CSS CUSTOM PROPERTIES
+   ======================================== */
+:root {
+    --dc-primary: #1a6fa8;
+    --dc-primary-dark: #0d4f7c;
+    --dc-accent: #2aab7e;
+    --dc-accent-light: #e8f7f2;
+    --dc-bg: #f0f7ff;
+    --dc-white: #ffffff;
+    --dc-text: #1a2332;
+    --dc-muted: #6b7a8d;
+    --dc-border: rgba(0, 0, 0, 0.08);
+    --dc-font-heading: 'Playfair Display', serif;
+    --dc-font-body: 'DM Sans', sans-serif;
+    --dc-radius: 12px;
+    --dc-radius-sm: 8px;
+    --dc-shadow: 0 4px 24px rgba(26, 111, 168, 0.10);
+    --dc-transition: all 0.25s ease;
+}
+
+/* ========================================
+   RESET & BASE
+   ======================================== */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    scroll-behavior: smooth;
+    font-size: 16px;
+}
+
+body {
+    font-family: var(--dc-font-body);
+    color: var(--dc-text);
+    background: var(--dc-white);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+    transition: var(--dc-transition);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+ul, ol {
+    list-style: none;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: var(--dc-font-body);
+}
+
+/* ========================================
+   TYPOGRAPHY
+   ======================================== */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--dc-font-heading);
+    line-height: 1.2;
+    color: var(--dc-text);
+}
+
+h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 500; }
+h3 { font-size: clamp(1.2rem, 3vw, 1.5rem); font-weight: 500; }
+h4 { font-size: 1.1rem; font-weight: 500; }
+
+p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--dc-muted);
+}
+
+/* ========================================
+   LAYOUT
+   ======================================== */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 32px;
+}
+
+.section {
+    padding: 80px 0;
+}
+
+.section-tag {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--dc-accent);
+    margin-bottom: 12px;
+    display: block;
+}
+
+.section-title {
+    font-size: clamp(1.8rem, 4vw, 2.2rem);
+    color: var(--dc-text);
+    margin-bottom: 16px;
+}
+
+.section-subtitle {
+    font-size: 15px;
+    color: var(--dc-muted);
+    max-width: 520px;
+    line-height: 1.8;
+    margin-bottom: 48px;
+}
+
+.grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+
+/* ========================================
+   BUTTONS
+   ======================================== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: var(--dc-radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: var(--dc-font-body);
+    transition: var(--dc-transition);
+    cursor: pointer;
+    border: 1.5px solid transparent;
+}
+
+.btn-primary {
+    background: var(--dc-primary);
+    color: var(--dc-white);
+    border-color: var(--dc-primary);
+}
+
+.btn-primary:hover {
+    background: var(--dc-primary-dark);
+    border-color: var(--dc-primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(26, 111, 168, 0.3);
+}
+
+.btn-outline {
+    background: transparent;
+    color: var(--dc-primary);
+    border-color: var(--dc-primary);
+}
+
+.btn-outline:hover {
+    background: var(--dc-primary);
+    color: var(--dc-white);
+}
+
+.btn-accent {
+    background: var(--dc-accent);
+    color: var(--dc-white);
+    border-color: var(--dc-accent);
+}
+
+.btn-accent:hover {
+    background: #259a70;
+    border-color: #259a70;
+    transform: translateY(-1px);
+}
+
+/* ========================================
+   CARDS
+   ======================================== */
+.card {
+    background: var(--dc-white);
+    border: 0.5px solid var(--dc-border);
+    border-radius: var(--dc-radius);
+    padding: 28px 24px;
+    transition: var(--dc-transition);
+}
+
+.card:hover {
+    box-shadow: var(--dc-shadow);
+    transform: translateY(-2px);
+}
+
+/* ========================================
+   FORMS
+   ======================================== */
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--dc-text);
+    margin-bottom: 6px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 11px 16px;
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: var(--dc-radius-sm);
+    font-size: 14px;
+    font-family: var(--dc-font-body);
+    color: var(--dc-text);
+    background: var(--dc-white);
+    transition: border-color 0.2s;
+    outline: none;
+}
+
+.form-control:focus {
+    border-color: var(--dc-primary);
+    box-shadow: 0 0 0 3px rgba(26, 111, 168, 0.1);
+}
+
+.form-control::placeholder {
+    color: var(--dc-muted);
+}
+
+/* ========================================
+   BADGES
+   ======================================== */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.badge-accent {
+    background: var(--dc-accent-light);
+    color: var(--dc-accent);
+}
+
+.badge-primary {
+    background: #e6f1fb;
+    color: var(--dc-primary);
+}
+
+/* ========================================
+   STARS RATING
+   ======================================== */
+.stars {
+    color: #f59e0b;
+    font-size: 14px;
+    letter-spacing: 2px;
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 1024px) {
+    .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+    .container { padding: 0 20px; }
+    .section { padding: 60px 0; }
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.6rem; }
+}
+
+@media (max-width: 480px) {
+    .container { padding: 0 16px; }
+    .btn { padding: 11px 20px; font-size: 13px; }
+}
