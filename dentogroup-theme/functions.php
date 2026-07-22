@@ -444,7 +444,10 @@ function dentogroup_schema_hours() {
 // Canonical URL
 function dentogroup_canonical() {
     if ( defined('RANK_MATH_VERSION') || defined('WPSEO_VERSION') ) return;
-    echo '<link rel="canonical" href="'.esc_url(get_permalink() ?: home_url('/')).'">'."\n";
+    $url  = get_permalink() ?: home_url('/');
+    $lang = dentogroup_get_current_language();
+    if ( $lang !== 'ka' ) $url = add_query_arg( 'lang', $lang, $url );
+    echo '<link rel="canonical" href="'.esc_url($url).'">'."\n";
 }
 add_action('wp_head','dentogroup_canonical', 4);
 

@@ -55,7 +55,7 @@ $slider_id  = 'dg-slider-'.wp_rand(1000,9999);
     </div>
   </div>
   <div class="dg-slider-controls">
-    <button class="dg-btn-prev" aria-label="წინა">
+    <button class="dg-btn-prev" aria-label="<?php echo esc_attr(dc_text('წინა','Previous','Назад')); ?>">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <div class="dg-dots">
@@ -63,7 +63,7 @@ $slider_id  = 'dg-slider-'.wp_rand(1000,9999);
       <button class="dg-dot<?php echo $i===0?' dg-dot--active':''; ?>" data-idx="<?php echo $i; ?>"></button>
       <?php endfor; ?>
     </div>
-    <button class="dg-btn-next" aria-label="შემდეგი">
+    <button class="dg-btn-next" aria-label="<?php echo esc_attr(dc_text('შემდეგი','Next','Далее')); ?>">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
     </button>
   </div>
