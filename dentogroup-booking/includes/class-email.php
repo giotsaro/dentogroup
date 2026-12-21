@@ -156,84 +156,94 @@ class DGB_Email {
     }
 
     // ── Default templates ────────────────────────────────────────────────────
+    // Bodies hold only the message content. The branded frame (logo header,
+    // footer with address/phone) is added by send(), so custom templates saved
+    // in the editor get the same look.
     public static function get_default_template($lang, $type){
-        $addr    = '{{addr}}';
-        $maps    = '{{maps_url}}';
-        $ics     = '{{ics_url}}';
-        $phone   = '{{clinic_phone}}';
+        $btn  = 'display:inline-block;padding:12px 22px;border-radius:8px;text-decoration:none;font-weight:600;font-size:14px;margin:0 8px 8px 0';
+        $blue = $btn.';background:#1a6fa8;color:#ffffff';
+        $grn  = $btn.';background:#2aab7e;color:#ffffff';
+        $lt   = $btn.';background:#f0f7ff;color:#1a6fa8';
+        $lbl  = 'padding:10px 14px;color:#6b7a8d;font-size:13px;white-space:nowrap;border-bottom:1px solid #e6eef6';
+        $val  = 'padding:10px 14px;color:#1a2332;font-size:14px;font-weight:600;border-bottom:1px solid #e6eef6';
+        $tbl  = 'width:100%;border-collapse:collapse;background:#f0f7ff;border-radius:10px;margin:20px 0';
+        $h    = 'margin:0 0 12px;font-size:22px;color:#1a2332';
+        $p    = 'margin:0 0 12px;font-size:15px;line-height:1.6;color:#1a2332';
 
-        $defaults = [
-            'confirmed' => [
-                'ka' => [
-                    'subject' => 'DentoGroup — ვიზიტი დადასტურებულია ✅',
-                    'body'    => '<h2 style="color:#1a6fa8">გამარჯობა, {{name}}! 👋</h2>
-<p>თქვენი ვიზიტი <strong>დადასტურებულია</strong>.</p>
-<table style="width:100%;max-width:500px;border-collapse:collapse;margin:20px 0">
-  <tr><td style="padding:10px;background:#f0f7ff;border-radius:6px 6px 0 0;color:#666;font-size:13px">📅 თარიღი</td><td style="padding:10px;background:#f0f7ff;border-radius:6px 6px 0 0;font-weight:600">{{date}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">⏰ დრო</td><td style="padding:10px;font-weight:600">{{time}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">🦷 სერვისი</td><td style="padding:10px;background:#f0f7ff">{{service}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">👨‍⚕️ ექიმი</td><td style="padding:10px">{{doctor}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">📍 მისამართი</td><td style="padding:10px;background:#f0f7ff"><a href="'.$maps.'" style="color:#1a6fa8">{{addr}}</a></td></tr>
-</table>
-<p style="margin-top:20px">
-  <a href="'.$ics.'" style="display:inline-block;background:#1a6fa8;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;margin-right:8px">📅 კალენდარში დამატება</a>
-  <a href="mailto:'.$phone.'" style="display:inline-block;background:#2aab7e;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">✉ გვიპასუხე</a>
-</p>
-<p style="color:#aaa;font-size:12px;margin-top:24px">DentoGroup | {{addr}} | {{clinic_phone}}</p>',
-                ],
-                'en' => [
-                    'subject' => 'DentoGroup — Appointment Confirmed ✅',
-                    'body'    => '<h2 style="color:#1a6fa8">Hello, {{name}}! 👋</h2>
-<p>Your appointment has been <strong>confirmed</strong>.</p>
-<table style="width:100%;max-width:500px;border-collapse:collapse;margin:20px 0">
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">📅 Date</td><td style="padding:10px;background:#f0f7ff;font-weight:600">{{date}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">⏰ Time</td><td style="padding:10px;font-weight:600">{{time}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">🦷 Service</td><td style="padding:10px;background:#f0f7ff">{{service}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">👨‍⚕️ Doctor</td><td style="padding:10px">{{doctor}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">📍 Address</td><td style="padding:10px;background:#f0f7ff"><a href="'.$maps.'" style="color:#1a6fa8">{{addr}}</a></td></tr>
-</table>
-<p><a href="'.$ics.'" style="display:inline-block;background:#1a6fa8;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;margin-right:8px">📅 Add to Calendar</a>
-<a href="mailto:'.$phone.'" style="display:inline-block;background:#2aab7e;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">✉ Reply</a></p>
-<p style="color:#aaa;font-size:12px;margin-top:24px">DentoGroup | {{addr}} | {{clinic_phone}}</p>',
-                ],
-                'ru' => [
-                    'subject' => 'DentoGroup — Запись подтверждена ✅',
-                    'body'    => '<h2 style="color:#1a6fa8">Здравствуйте, {{name}}! 👋</h2>
-<p>Ваша запись <strong>подтверждена</strong>.</p>
-<table style="width:100%;max-width:500px;border-collapse:collapse;margin:20px 0">
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">📅 Дата</td><td style="padding:10px;background:#f0f7ff;font-weight:600">{{date}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">⏰ Время</td><td style="padding:10px;font-weight:600">{{time}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">🦷 Услуга</td><td style="padding:10px;background:#f0f7ff">{{service}}</td></tr>
-  <tr><td style="padding:10px;color:#666;font-size:13px">👨‍⚕️ Врач</td><td style="padding:10px">{{doctor}}</td></tr>
-  <tr><td style="padding:10px;background:#f0f7ff;color:#666;font-size:13px">📍 Адрес</td><td style="padding:10px;background:#f0f7ff"><a href="'.$maps.'" style="color:#1a6fa8">{{addr}}</a></td></tr>
-</table>
-<p><a href="'.$ics.'" style="display:inline-block;background:#1a6fa8;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none;margin-right:8px">📅 Добавить в календарь</a>
-<a href="mailto:'.$phone.'" style="display:inline-block;background:#2aab7e;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">✉ Ответить</a></p>
-<p style="color:#aaa;font-size:12px;margin-top:24px">DentoGroup | {{addr}} | {{clinic_phone}}</p>',
-                ],
-            ],
-            'reminder' => [
-                'ka' => [
-                    'subject' => 'DentoGroup — შეხსენება: 1 საათში ⏰',
-                    'body'    => '<h2 style="color:#d97706">⏰ შეხსენება</h2><p>გამარჯობა, <strong>{{name}}</strong>!</p><p>1 საათში გაქვთ ვიზიტი DentoGroup-ში:</p><p style="font-size:18px;font-weight:600">📅 {{date}} — {{time}}</p><p>📍 <a href="{{maps_url}}" style="color:#1a6fa8">{{addr}}</a></p><p style="color:#aaa;font-size:12px">DentoGroup | {{clinic_phone}}</p>',
-                ],
-                'en' => [
-                    'subject' => 'DentoGroup — Reminder: 1 hour ⏰',
-                    'body'    => '<h2 style="color:#d97706">⏰ Reminder</h2><p>Hello, <strong>{{name}}</strong>!</p><p>Your appointment is in 1 hour:</p><p style="font-size:18px;font-weight:600">📅 {{date}} — {{time}}</p><p>📍 <a href="{{maps_url}}" style="color:#1a6fa8">{{addr}}</a></p><p style="color:#aaa;font-size:12px">DentoGroup | {{clinic_phone}}</p>',
-                ],
-                'ru' => [
-                    'subject' => 'DentoGroup — Напоминание: 1 час ⏰',
-                    'body'    => '<h2 style="color:#d97706">⏰ Напоминание</h2><p>Здравствуйте, <strong>{{name}}</strong>!</p><p>Ваш визит через 1 час:</p><p style="font-size:18px;font-weight:600">📅 {{date}} — {{time}}</p><p>📍 <a href="{{maps_url}}" style="color:#1a6fa8">{{addr}}</a></p><p style="color:#aaa;font-size:12px">DentoGroup | {{clinic_phone}}</p>',
-                ],
-            ],
-            'admin_new' => [
-                'ka' => [
-                    'subject' => '📋 ახალი ჩაწერა — {{name}}',
-                    'body'    => '<h2>📋 ახალი ჩაწერა</h2><table style="border-collapse:collapse;font-size:13px"><tr><td style="padding:6px 12px;color:#666">პაციენტი:</td><td style="padding:6px 12px"><strong>{{name}}</strong></td></tr><tr><td style="padding:6px 12px;color:#666">ტელეფონი:</td><td style="padding:6px 12px">{{phone}}</td></tr><tr><td style="padding:6px 12px;color:#666">ელ-ფოსტა:</td><td style="padding:6px 12px">{{email}}</td></tr><tr><td style="padding:6px 12px;color:#666">სერვისი:</td><td style="padding:6px 12px">{{service}}</td></tr><tr><td style="padding:6px 12px;color:#666">ექიმი:</td><td style="padding:6px 12px">{{doctor}}</td></tr><tr><td style="padding:6px 12px;color:#666">თარიღი/დრო:</td><td style="padding:6px 12px"><strong>{{date}} — {{time}}</strong></td></tr></table><p style="margin-top:16px"><a href="{{admin_url}}" style="background:#1a6fa8;color:#fff;padding:10px 20px;border-radius:6px;text-decoration:none">Admin Panel-ში ნახვა</a></p>',
-                ],
-            ],
+        $row = function($label, $value) use ($lbl, $val){
+            return '<tr><td style="'.$lbl.'">'.$label.'</td><td style="'.$val.'">'.$value.'</td></tr>';
+        };
+
+        $L = [
+            'ka' => ['hi'=>'გამარჯობა','date'=>'თარიღი','time'=>'დრო','service'=>'სერვისი','doctor'=>'ექიმი','addr'=>'მისამართი',
+                     'conf_subj'=>'DentoGroup — თქვენი ვიზიტი დადასტურებულია','conf_txt'=>'თქვენი ვიზიტი <strong>დადასტურებულია</strong>. გელოდებით!',
+                     'cal'=>'კალენდარში დამატება','map'=>'რუკაზე ნახვა','call'=>'დარეკვა',
+                     'change'=>'თუ ვერ მოდიხართ ან დროის შეცვლა გსურთ, გთხოვთ, დაგვირეკოთ: ',
+                     'rem_subj'=>'DentoGroup — შეხსენება: ვიზიტი 1 საათში','rem_txt'=>'შეგახსენებთ, რომ <strong>1 საათში</strong> გაქვთ ვიზიტი DentoGroup-ში.'],
+            'en' => ['hi'=>'Hello','date'=>'Date','time'=>'Time','service'=>'Service','doctor'=>'Doctor','addr'=>'Address',
+                     'conf_subj'=>'DentoGroup — Your appointment is confirmed','conf_txt'=>'Your appointment is <strong>confirmed</strong>. We look forward to seeing you!',
+                     'cal'=>'Add to calendar','map'=>'View on map','call'=>'Call us',
+                     'change'=>'If you can\'t make it or need to reschedule, please call us: ',
+                     'rem_subj'=>'DentoGroup — Reminder: your appointment is in 1 hour','rem_txt'=>'This is a reminder that your appointment at DentoGroup is <strong>in 1 hour</strong>.'],
+            'ru' => ['hi'=>'Здравствуйте','date'=>'Дата','time'=>'Время','service'=>'Услуга','doctor'=>'Врач','addr'=>'Адрес',
+                     'conf_subj'=>'DentoGroup — Ваша запись подтверждена','conf_txt'=>'Ваша запись <strong>подтверждена</strong>. Ждём вас!',
+                     'cal'=>'Добавить в календарь','map'=>'Открыть карту','call'=>'Позвонить',
+                     'change'=>'Если вы не сможете прийти или хотите изменить время, позвоните нам: ',
+                     'rem_subj'=>'DentoGroup — Напоминание: визит через 1 час','rem_txt'=>'Напоминаем, что ваш визит в DentoGroup <strong>через 1 час</strong>.'],
         ];
-        return $defaults[$type][$lang] ?? $defaults[$type]['ka'] ?? ['subject'=>'','body'=>''];
+
+        if($type === 'admin_new'){
+            return [
+                'subject' => 'ახალი ჩაწერა — {{name}}, {{date}} {{time}}',
+                'body'    => '<h1 style="'.$h.'">📋 ახალი ჩაწერა საიტიდან</h1>'
+                    .'<p style="'.$p.'">ჩაწერა ელოდება დადასტურებას.</p>'
+                    .'<table style="'.$tbl.'">'
+                    .$row('პაციენტი','{{name}}')
+                    .$row('ტელეფონი','<a href="{{phone_tel}}" style="color:#1a6fa8;text-decoration:none">{{phone}}</a>')
+                    .$row('ელ-ფოსტა','{{email}}')
+                    .$row('სერვისი','{{service}}')
+                    .$row('ექიმი','{{doctor}}')
+                    .$row('თარიღი / დრო','{{date}} — {{time}}')
+                    .$row('ენა','{{lang}}')
+                    .$row('შენიშვნა','{{note}}')
+                    .'</table>'
+                    .'<p style="margin:0"><a href="{{admin_url}}" style="'.$blue.'">ადმინ პანელში გახსნა</a>'
+                    .'<a href="{{phone_tel}}" style="'.$grn.'">პაციენტთან დარეკვა</a></p>',
+            ];
+        }
+
+        $t = $L[$lang] ?? $L['ka'];
+        $details = '<table style="'.$tbl.'">'
+            .$row('📅 '.$t['date'],'{{date}}')
+            .$row('⏰ '.$t['time'],'{{time}}')
+            .$row('🦷 '.$t['service'],'{{service}}')
+            .$row('👨‍⚕️ '.$t['doctor'],'{{doctor}}')
+            .$row('📍 '.$t['addr'],'<a href="{{maps_url}}" style="color:#1a6fa8;text-decoration:none">{{addr}}</a>')
+            .'</table>';
+
+        if($type === 'reminder'){
+            return [
+                'subject' => $t['rem_subj'],
+                'body'    => '<h1 style="'.$h.'">⏰ '.$t['hi'].', {{name}}!</h1>'
+                    .'<p style="'.$p.'">'.$t['rem_txt'].'</p>'
+                    .$details
+                    .'<p style="margin:0"><a href="{{maps_url}}" style="'.$blue.'">📍 '.$t['map'].'</a>'
+                    .'<a href="{{clinic_tel}}" style="'.$grn.'">📞 '.$t['call'].'</a></p>',
+            ];
+        }
+
+        // confirmed (default)
+        return [
+            'subject' => $t['conf_subj'],
+            'body'    => '<h1 style="'.$h.'">'.$t['hi'].', {{name}}! 👋</h1>'
+                .'<p style="'.$p.'">'.$t['conf_txt'].'</p>'
+                .$details
+                .'<p style="margin:0"><a href="{{ics_url}}" style="'.$blue.'">📅 '.$t['cal'].'</a>'
+                .'<a href="{{maps_url}}" style="'.$lt.'">📍 '.$t['map'].'</a>'
+                .'<a href="{{clinic_tel}}" style="'.$grn.'">📞 '.$t['call'].'</a></p>'
+                .'<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6b7a8d">'.$t['change']
+                .'<a href="{{clinic_tel}}" style="color:#1a6fa8;text-decoration:none">{{clinic_phone}}</a></p>',
+        ];
     }
 
     // ── Get template (custom or default) ─────────────────────────────────────
@@ -245,45 +255,86 @@ class DGB_Email {
         return self::get_default_template($lang, $type);
     }
 
+    private static function clinic_phone(){
+        return get_option('dgb_clinic_phone', get_theme_mod('dg_phone','+995 599 20 33 55'));
+    }
+
+    private static function clinic_address(){
+        return get_option('dgb_clinic_address', get_theme_mod('dg_address','V.Bochorishvili 24, Tbilisi'));
+    }
+
+    // "+995 599 20 33 55" → "tel:+995599203355"
+    private static function tel($phone){
+        $digits = preg_replace('/[^\d+]/', '', (string)$phone);
+        return $digits ? 'tel:'.$digits : '';
+    }
+
     // ── Replace placeholders ─────────────────────────────────────────────────
-    private static function replace($tpl_str, $booking, $ics_url=''){
-        $addr         = get_option('dgb_clinic_address', get_theme_mod('dg_address','V.Bochorishvili 24, Tbilisi'));
-        $clinic_phone = get_option('dgb_clinic_phone', get_theme_mod('dg_phone','+995 599 20 33 55'));
-        $maps_url     = self::maps_url();
-        $date_fmt     = self::fmt_date($booking['date']??'');
-        return str_replace(
-            ['{{name}}','{{phone}}','{{email}}','{{service}}','{{doctor}}','{{date}}','{{time}}','{{note}}','{{addr}}','{{maps_url}}','{{ics_url}}','{{clinic_phone}}','{{admin_url}}'],
-            [
-                esc_html($booking['patient_name']??''),
-                esc_html($booking['phone']??''),
-                esc_html($booking['email']??''),
-                esc_html($booking['service']??''),
-                esc_html($booking['doctor']??''),
-                esc_html($date_fmt),
-                esc_html($booking['time']??''),
-                esc_html($booking['note']??''),
-                esc_html($addr),
-                esc_url($maps_url),
-                esc_url($ics_url),
-                esc_html($clinic_phone),
-                esc_url(admin_url('admin.php?page=dgb-dashboard')),
-            ],
-            $tpl_str
-        );
+    // $html=false for the subject line: plain text, no HTML entities.
+    private static function replace($tpl_str, $booking, $ics_url='', $html=true){
+        $e = $html ? 'esc_html' : function($s){ return trim(preg_replace('/[\r\n]+/', ' ', wp_strip_all_tags((string)$s))); };
+        $u = $html ? 'esc_url'  : function($s){ return (string)$s; };
+        $clinic_phone = self::clinic_phone();
+        $langs = ['ka'=>'ქართული','en'=>'English','ru'=>'Русский'];
+        $map = [
+            '{{name}}'         => $e($booking['patient_name']??''),
+            '{{phone}}'        => $e($booking['phone']??''),
+            '{{phone_tel}}'    => $u(self::tel($booking['phone']??''), ['tel']),
+            '{{email}}'        => $e(($booking['email']??'') ?: '—'),
+            '{{service}}'      => $e(($booking['service']??'') ?: '—'),
+            '{{doctor}}'       => $e(($booking['doctor']??'') ?: '—'),
+            '{{date}}'         => $e(self::fmt_date($booking['date']??'')),
+            '{{time}}'         => $e($booking['time']??''),
+            '{{note}}'         => $html ? nl2br(esc_html(($booking['note']??'') ?: '—')) : $e($booking['note']??''),
+            '{{lang}}'         => $e($langs[$booking['lang']??''] ?? ($booking['lang']??'')),
+            '{{addr}}'         => $e(self::clinic_address()),
+            '{{maps_url}}'     => $u(self::maps_url()),
+            '{{ics_url}}'      => $u($ics_url),
+            '{{clinic_phone}}' => $e($clinic_phone),
+            '{{clinic_tel}}'   => $u(self::tel($clinic_phone), ['tel']),
+            '{{admin_url}}'    => $u(admin_url('admin.php?page=dgb-dashboard')),
+        ];
+        return str_replace(array_keys($map), array_values($map), $tpl_str);
+    }
+
+    // ── Branded frame around every email ─────────────────────────────────────
+    private static function frame($html_body, $lang='ka'){
+        $site  = home_url('/');
+        $phone = self::clinic_phone();
+        $logo  = '';
+        $logo_id = (int) get_theme_mod('custom_logo');
+        if($logo_id){
+            $src = wp_get_attachment_image_url($logo_id, 'medium');
+            if($src) $logo = '<img src="'.esc_url($src).'" alt="DentoGroup" height="40" style="height:40px;width:auto;border:0;display:block">';
+        }
+        if(!$logo){
+            $logo = '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:26px;font-weight:700;color:#1a6fa8">Dento</span>'
+                  . '<span style="font-family:Georgia,\'Times New Roman\',serif;font-size:26px;font-weight:700;color:#2aab7e">Group</span>';
+        }
+        return '<!DOCTYPE html><html lang="'.esc_attr($lang).'"><head><meta charset="UTF-8">'
+            . '<meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+            . '<body style="margin:0;padding:0;background:#f0f7ff">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f7ff;padding:24px 12px">'
+            . '<tr><td align="center">'
+            . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 24px rgba(26,111,168,.10)">'
+            . '<tr><td style="padding:20px 28px;border-bottom:3px solid #1a6fa8"><a href="'.esc_url($site).'" style="text-decoration:none">'.$logo.'</a></td></tr>'
+            . '<tr><td style="padding:28px;font-family:Arial,\'Helvetica Neue\',sans-serif;color:#1a2332">'.$html_body.'</td></tr>'
+            . '<tr><td style="padding:18px 28px;background:#f7fafd;font-family:Arial,sans-serif;font-size:12px;line-height:1.6;color:#6b7a8d">'
+            . 'DentoGroup · '.esc_html(self::clinic_address()).'<br>'
+            . '<a href="'.esc_url(self::tel($phone), ['tel']).'" style="color:#1a6fa8;text-decoration:none">'.esc_html($phone).'</a>'
+            . ' · <a href="'.esc_url($site).'" style="color:#1a6fa8;text-decoration:none">dentogroup.ge</a>'
+            . '</td></tr></table></td></tr></table></body></html>';
     }
 
     // ── Core send ─────────────────────────────────────────────────────────────
-    private static function send($to, $subject, $html_body, $attachments=[]){
+    private static function send($to, $subject, $html_body, $attachments=[], $lang='ka'){
         $from = self::get_from();
         $headers = [
             'Content-Type: text/html; charset=UTF-8',
-            'From: '.esc_html($from['name']).' <'.sanitize_email($from['email']).'>',
+            'From: '.$from['name'].' <'.sanitize_email($from['email']).'>',
         ];
-        $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"></head>'
-              . '<body style="font-family:Arial,sans-serif;color:#222;max-width:600px;margin:0 auto;padding:20px">'
-              . $html_body
-              . '</body></html>';
-        return wp_mail($to, $subject, $html, $headers, $attachments);
+        if(is_email(get_option(self::OPT_FROM_EMAIL,''))) $headers[] = 'Reply-To: '.sanitize_email(get_option(self::OPT_FROM_EMAIL));
+        return wp_mail($to, $subject, self::frame($html_body, $lang), $headers, $attachments);
     }
 
     // ── Send confirmation to patient ──────────────────────────────────────────
@@ -296,14 +347,14 @@ class DGB_Email {
         $bid     = (int)($booking['id']??0);
         $ics_url = $bid > 0 ? add_query_arg('t', self::ics_token($bid), rest_url("dcb/v1/ics/{$bid}")) : '';
 
-        $subject = self::replace($tpl['subject'], $booking, $ics_url);
+        $subject = self::replace($tpl['subject'], $booking, $ics_url, false);
         $body    = self::replace($tpl['body'],    $booking, $ics_url);
 
         // Also attach ICS file directly (works on iOS/Android/Outlook)
         $ics_path    = self::temp_ics_file($booking);
         $attachments = $ics_path ? [$ics_path] : [];
 
-        $sent = self::send($booking['email'], $subject, $body, $attachments);
+        $sent = self::send($booking['email'], $subject, $body, $attachments, $lang);
         if($ics_path) @unlink($ics_path);
         return $sent;
     }
@@ -313,9 +364,9 @@ class DGB_Email {
         if(empty($booking['email'])||!is_email($booking['email'])) return false;
         $lang    = $booking['lang']??'ka';
         $tpl     = self::get_template($lang,'reminder');
-        $subject = self::replace($tpl['subject'], $booking);
+        $subject = self::replace($tpl['subject'], $booking, '', false);
         $body    = self::replace($tpl['body'],    $booking);
-        return self::send($booking['email'], $subject, $body);
+        return self::send($booking['email'], $subject, $body, [], $lang);
     }
 
     // ── Notify admin of new booking ───────────────────────────────────────────
@@ -323,7 +374,7 @@ class DGB_Email {
         $recipients = self::get_admin_recipients();
         if(empty($recipients)) return;
         $tpl     = self::get_template('ka','admin_new');
-        $subject = self::replace($tpl['subject'], $booking);
+        $subject = self::replace($tpl['subject'], $booking, '', false);
         $body    = self::replace($tpl['body'],    $booking);
         foreach($recipients as $to) self::send($to, $subject, $body);
     }
