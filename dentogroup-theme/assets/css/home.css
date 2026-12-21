@@ -186,6 +186,8 @@
 .hp-fullbook .booking-form input[type="date"]::-webkit-calendar-picker-indicator { filter: none; opacity: .7; }
 .hp-fullbook .consent-label { color: var(--hp-muted); }
 .hp-fullbook .consent-label a { color: var(--hp-green); }
+.hp-fullbook .booking-status.success { background: #e8f7f0; color: #146c43; border-color: #b7e4cc; }
+.hp-fullbook .booking-status.error { background: #fdecee; color: #b02a37; border-color: #f5c2c7; }
 
 /* ── Mobile call bar ────────────────────────────────────── */
 .hp-callbar { display: none; }
