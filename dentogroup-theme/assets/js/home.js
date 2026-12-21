@@ -30,35 +30,47 @@
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-    var name = form.name.value.trim();
-    var phone = form.phone.value.trim();
+    var name = form.elements['name'].value.trim();
+    var phone = form.elements['phone'].value.trim();
     if (!name || phone.replace(/\D/g, '').length < 6) { show(t.required, 'error'); return; }
 
     var now = new Date();
-    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi' }).format(now); // YYYY-MM-DD
-    var time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tbilisi', hour: '2-digit', minute: '2-digit' }).format(now);
+    var fmtDate = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tbilisi' }); // YYYY-MM-DD
+    var time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Tbilisi', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now);
 
     btn.disabled = true;
     var label = btn.textContent;
     btn.textContent = t.sending;
 
-    fetch(cfg.bookUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify({
-        patient_name: name,
-        phone: phone,
-        date: today,
-        time: time,
-        service: t.callback,
-        note: t.callback,
-        lang: cfg.lang,
-        nonce: cfg.nonce
-      })
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
-    }).then(function (res) {
+    // A callback needs no visit date, but the booking API requires one on an open day.
+    // Start with today; if the API rejects the day (e.g. clinic closed), try the next days.
+    function send(offset) {
+      var date = fmtDate.format(new Date(now.getTime() + offset * 86400000));
+      return fetch(cfg.bookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({
+          patient_name: name,
+          phone: phone,
+          date: date,
+          time: time,
+          service: t.callback,
+          note: t.callback,
+          lang: cfg.lang,
+          nonce: cfg.nonce
+        })
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; });
+      }).then(function (res) {
+        if (!res.ok && res.status === 422 && res.d && res.d.code === 'validation' && offset < 6 && /date|day|დღე|თარიღ|день|дат/i.test(res.d.message || '')) {
+          return send(offset + 1);
+        }
+        return res;
+      });
+    }
+
+    send(0).then(function (res) {
       if (res.ok && res.d.success !== false) {
         show(t.success, 'success');
         form.reset();
