@@ -96,7 +96,8 @@ class DGB_Email {
         $dt_start = $dt_start_obj->format('Ymd\THis');
         $dt_end   = $dt_end_obj->format('Ymd\THis');
         $dt_stamp = (new DateTime('now', new DateTimeZone('UTC')))->format('Ymd\THis').'Z';
-        $uid      = 'dgb-'.($booking['id']??rand()).'-'.time().'@dentogroup.ge';
+        // Stable UID: opening the file twice updates the same event, no duplicate
+        $uid      = !empty($booking['id']) ? 'dgb-'.(int)$booking['id'].'@dentogroup.ge' : 'dgb-'.wp_generate_uuid4().'@dentogroup.ge';
         $esc = function($s){
             return str_replace([',',';',"\n"],['\\,','\\;','\\n'],$s ?? '');
         };
@@ -177,17 +178,17 @@ class DGB_Email {
         $L = [
             'ka' => ['hi'=>'გამარჯობა','date'=>'თარიღი','time'=>'დრო','service'=>'სერვისი','doctor'=>'ექიმი','addr'=>'მისამართი',
                      'conf_subj'=>'DentoGroup — თქვენი ვიზიტი დადასტურებულია','conf_txt'=>'თქვენი ვიზიტი <strong>დადასტურებულია</strong>. გელოდებით!',
-                     'cal'=>'კალენდარში დამატება','map'=>'რუკაზე ნახვა','call'=>'დარეკვა',
+                     'cal'=>'კალენდარში დამატება (iPhone / Outlook)','gcal'=>'Google Calendar','map'=>'რუკაზე ნახვა','call'=>'დარეკვა',
                      'change'=>'თუ ვერ მოდიხართ ან დროის შეცვლა გსურთ, გთხოვთ, დაგვირეკოთ: ',
                      'rem_subj'=>'DentoGroup — შეხსენება: ვიზიტი 1 საათში','rem_txt'=>'შეგახსენებთ, რომ <strong>1 საათში</strong> გაქვთ ვიზიტი DentoGroup-ში.'],
             'en' => ['hi'=>'Hello','date'=>'Date','time'=>'Time','service'=>'Service','doctor'=>'Doctor','addr'=>'Address',
                      'conf_subj'=>'DentoGroup — Your appointment is confirmed','conf_txt'=>'Your appointment is <strong>confirmed</strong>. We look forward to seeing you!',
-                     'cal'=>'Add to calendar','map'=>'View on map','call'=>'Call us',
+                     'cal'=>'Add to calendar (iPhone / Outlook)','gcal'=>'Google Calendar','map'=>'View on map','call'=>'Call us',
                      'change'=>'If you can\'t make it or need to reschedule, please call us: ',
                      'rem_subj'=>'DentoGroup — Reminder: your appointment is in 1 hour','rem_txt'=>'This is a reminder that your appointment at DentoGroup is <strong>in 1 hour</strong>.'],
             'ru' => ['hi'=>'Здравствуйте','date'=>'Дата','time'=>'Время','service'=>'Услуга','doctor'=>'Врач','addr'=>'Адрес',
                      'conf_subj'=>'DentoGroup — Ваша запись подтверждена','conf_txt'=>'Ваша запись <strong>подтверждена</strong>. Ждём вас!',
-                     'cal'=>'Добавить в календарь','map'=>'Открыть карту','call'=>'Позвонить',
+                     'cal'=>'Добавить в календарь (iPhone / Outlook)','gcal'=>'Google Calendar','map'=>'Открыть карту','call'=>'Позвонить',
                      'change'=>'Если вы не сможете прийти или хотите изменить время, позвоните нам: ',
                      'rem_subj'=>'DentoGroup — Напоминание: визит через 1 час','rem_txt'=>'Напоминаем, что ваш визит в DentoGroup <strong>через 1 час</strong>.'],
         ];
@@ -239,7 +240,7 @@ class DGB_Email {
                 .'<p style="'.$p.'">'.$t['conf_txt'].'</p>'
                 .$details
                 .'<p style="margin:0"><a href="{{ics_url}}" style="'.$blue.'">📅 '.$t['cal'].'</a>'
-                .'<a href="{{maps_url}}" style="'.$lt.'">📍 '.$t['map'].'</a>'
+                .'<a href="{{gcal_url}}" style="'.$lt.'">📅 '.$t['gcal'].'</a>'
                 .'<a href="{{clinic_tel}}" style="'.$grn.'">📞 '.$t['call'].'</a></p>'
                 .'<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6b7a8d">'.$t['change']
                 .'<a href="{{clinic_tel}}" style="color:#1a6fa8;text-decoration:none">{{clinic_phone}}</a></p>',
@@ -261,6 +262,22 @@ class DGB_Email {
 
     private static function clinic_address(){
         return get_option('dgb_clinic_address', get_theme_mod('dg_address','V.Bochorishvili 24, Tbilisi'));
+    }
+
+    // Google Calendar "add event" link (Android / Gmail users)
+    private static function gcal_url($booking){
+        $date = $booking['date'] ?? ''; $time = $booking['time'] ?? '';
+        if(!preg_match('/^\d{4}-\d{2}-\d{2}$/',$date) || !preg_match('/^\d{1,2}:\d{2}/',$time)) return '';
+        try { $start = new DateTime("{$date} {$time}", wp_timezone()); } catch (Exception $e) { return ''; }
+        $end = (clone $start)->modify('+1 hour');
+        return 'https://calendar.google.com/calendar/render?'.http_build_query([
+            'action'   => 'TEMPLATE',
+            'text'     => 'DentoGroup — '.(($booking['service']??'') ?: 'ვიზიტი'),
+            'ctz'      => wp_timezone_string(),
+            'location' => self::clinic_address(),
+            'details'  => trim(($booking['service']??'')."\n".($booking['doctor']??'')),
+        ], '', '&', PHP_QUERY_RFC3986)
+            .'&dates='.$start->format('Ymd\THis').'/'.$end->format('Ymd\THis');
     }
 
     // "ნინო გელაშვილი" → "ნინო" (patient emails greet by first name)
@@ -297,6 +314,7 @@ class DGB_Email {
             '{{addr}}'         => $e(self::clinic_address()),
             '{{maps_url}}'     => $u(self::maps_url()),
             '{{ics_url}}'      => $u($ics_url),
+            '{{gcal_url}}'     => $u(self::gcal_url($booking)),
             '{{clinic_phone}}' => $e($clinic_phone),
             '{{clinic_tel}}'   => $u(self::tel($clinic_phone), ['tel']),
             '{{admin_url}}'    => $u(admin_url('admin.php?page=dgb-dashboard')),

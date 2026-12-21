@@ -254,7 +254,8 @@ class DGB_API {
 
         // Output directly
         header('Content-Type: text/calendar; charset=utf-8');
-        header('Content-Disposition: attachment; filename="dentogroup-appointment.ics"');
+        // inline: iPhone Safari then shows the "Add to Calendar" sheet directly
+        header('Content-Disposition: inline; filename="dentogroup-appointment.ics"');
         header('Cache-Control: no-cache');
         echo $ics;
         exit;
