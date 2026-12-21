@@ -28,9 +28,6 @@
                     <span class="logo-main">Dento</span><span class="logo-accent">Group</span>
                 </a>
             <?php endif; ?>
-            <?php if ( is_front_page() ) : ?>
-                <span class="hp-logo-sub"><?php echo esc_html( dentogroup_address() ); ?></span>
-            <?php endif; ?>
         </div>
 
         <!-- Primary Navigation -->

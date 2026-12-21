@@ -29,7 +29,6 @@
 .dg-hp .header-logo { display: flex; flex-direction: column; line-height: 1.15; }
 .dg-hp .site-header .logo-text { font-family: var(--hp-font); font-weight: 800; font-size: 19px; color: var(--hp-ink); }
 .dg-hp .site-header .logo-accent { color: var(--hp-accent); margin-left: .25em; }
-.hp-logo-sub { font-size: 11.5px; color: var(--hp-muted); margin-top: 2px; }
 .dg-hp .primary-nav, .dg-hp .header-cta, .dg-hp .header-phone { display: none; }
 .dg-hp .header-right { display: flex; align-items: center; gap: 16px; margin-left: auto; }
 .dg-hp .hamburger { display: flex; }
@@ -150,7 +149,7 @@
 .hp-faq b { color: var(--hp-ink); }
 
 /* ── About ──────────────────────────────────────────────── */
-.hp-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.hp-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .hp-features li { background: #fff; border: 1px solid var(--hp-line); border-radius: var(--hp-radius); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
 .hp-features li::before { content: "✓"; width: 28px; height: 28px; border-radius: 50%; background: var(--hp-mint); color: var(--hp-accent); display: grid; place-items: center; font-weight: 700; margin-bottom: 8px; }
 .hp-features strong { font-size: 15px; color: var(--hp-ink); }
@@ -187,7 +186,7 @@
   .hp-hero__media { order: -1; min-height: 0; aspect-ratio: 16 / 10; }
   .hp-hero__actions .hp-btn { flex: 1 1 100%; }
   .hp-cases { grid-template-columns: 1fr; }
-  .hp-features { grid-template-columns: 1fr 1fr; }
+  .hp-features { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hp-doctors { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .hp-section { padding: 52px 0; }
   .hp-head-open { display: none; }
@@ -202,15 +201,21 @@
   }
   .hp-callbar .hp-btn { padding: 13px 16px; }
   body.dg-hp { padding-bottom: 76px; }
-  .dg-hp .back-to-top { bottom: 92px !important; }
+  /* the call bar already covers quick actions; drop the extra floating button */
+  .dg-hp .back-to-top { display: none !important; }
   /* keep the Chaty floating widget above the call bar */
   .dg-hp .chaty-widget, .dg-hp .chaty { bottom: 84px !important; }
 }
 @media (max-width: 560px) {
   .dg-hp .header-inner { gap: 10px; }
-  .hp-logo-sub { display: none; }
   .hp-head-call { padding: 9px 12px; font-size: 14px; }
   .hp-head-call span { display: none; }
   .hp-callback__row { grid-template-columns: 1fr; }
   .hp-hero__title { font-size: 30px; }
+  .hp-features { grid-template-columns: minmax(0, 1fr); }
+  .hp-callbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .hp-callbar .hp-btn { padding: 12px 14px; font-size: 14px; }
 }
+
+/* Never let a stray wide element make the page scroll sideways on phones. */
+body.dg-hp { overflow-x: clip; }
