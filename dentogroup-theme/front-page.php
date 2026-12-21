@@ -139,7 +139,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
   <div class="container">
     <div class="hp-head hp-head--split">
       <h2 class="hp-h2"><?php echo esc_html( dc_text( 'ექიმები, რომლებიც დაგხვდებიან', 'The doctors who will see you', 'Врачи, которые вас примут' ) ); ?></h2>
-      <a class="hp-link" href="<?php echo esc_url( get_post_type_archive_link( 'dc_doctor' ) ?: home_url( '/doctors' ) ); ?>"><?php echo esc_html( dc_text( '12 სპეციალისტი · ყველა ექიმი →', '12 specialists · all doctors →', '12 специалистов · все врачи →' ) ); ?></a>
+      <a class="hp-link" href="<?php echo esc_url( get_post_type_archive_link( 'dc_doctor' ) ?: home_url( '/doctors' ) ); ?>"><?php echo esc_html( dc_text( 'ყველა ექიმი', 'All doctors', 'Все врачи' ) ); ?></a>
     </div>
     <div class="hp-doctors">
       <?php while ( $doctors->have_posts() ) : $doctors->the_post();
@@ -173,7 +173,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
             'Наша команда сертифицированных стоматологов постоянно повышает квалификацию.'
         ) ); ?></p>
       </div>
-      <a class="hp-link" href="<?php echo esc_url( home_url( '/about' ) ); ?>"><?php echo esc_html( dc_text( 'ჩვენს შესახებ →', 'About us →', 'О нас →' ) ); ?></a>
+      <a class="hp-link" href="<?php echo esc_url( home_url( '/about' ) ); ?>"><?php echo esc_html( dc_text( 'ჩვენს შესახებ', 'About us', 'О нас' ) ); ?></a>
     </div>
     <ul class="hp-features">
       <?php foreach ( array(
@@ -204,7 +204,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
         <li><span><?php echo esc_html( dc_text( 'გადაუდებელი დახმარება 24/7', 'Emergency care 24/7', 'Неотложная помощь 24/7' ) ); ?></span>
           <a href="<?php echo esc_attr( $tel ); ?>" class="hp-link"><?php echo esc_html( dc_text( 'დარეკეთ ახლავე', 'Call now', 'Звоните сейчас' ) ); ?></a></li>
       </ul>
-      <a class="hp-link hp-more" href="<?php echo esc_url( home_url( '/services' ) ); ?>"><?php echo esc_html( dc_text( 'ყველა სერვისი →', 'All services →', 'Все услуги →' ) ); ?></a>
+      <a class="hp-link hp-more" href="<?php echo esc_url( home_url( '/services' ) ); ?>"><?php echo esc_html( dc_text( 'ყველა სერვისი', 'All services', 'Все услуги' ) ); ?></a>
     </div>
     <div>
       <h2 class="hp-h2"><?php echo esc_html( dc_text( 'როგორ მიმდინარეობს', 'How it works', 'Как это проходит' ) ); ?></h2>
