@@ -161,6 +161,33 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
 </section>
 <?php endif; ?>
 
+<!-- ABOUT (keeps the #about menu link and the old About content) -->
+<section class="hp-section hp-about" id="about">
+  <div class="container">
+    <div class="hp-head hp-head--split">
+      <div>
+        <h2 class="hp-h2"><?php echo esc_html( dc_text( '15 წელი სრულყოფილებისკენ', '15 Years of Excellence', '15 лет совершенства' ) ); ?></h2>
+        <p class="hp-sub"><?php echo esc_html( dc_text(
+            'ჩვენი გუნდი შედგება სერტიფიცირებული სტომატოლოგებისგან, რომლებიც მუდმივად განახლებენ ცოდნას საერთაშორისო სტანდარტებთან შესაბამისობაში.',
+            'Our team of certified dentists continuously updates their knowledge in line with international standards.',
+            'Наша команда сертифицированных стоматологов постоянно повышает квалификацию.'
+        ) ); ?></p>
+      </div>
+      <a class="hp-link" href="<?php echo esc_url( home_url( '/about' ) ); ?>"><?php echo esc_html( dc_text( 'ჩვენს შესახებ →', 'About us →', 'О нас →' ) ); ?></a>
+    </div>
+    <ul class="hp-features">
+      <?php foreach ( array(
+        array( dc_text( 'უახლესი აღჭურვილობა', 'Latest Equipment', 'Новейшее оборудование' ), dc_text( '3D სკანირება, დიგიტალური რენტგენი', '3D scanning, digital X-ray', '3D сканирование, цифровой рентген' ) ),
+        array( dc_text( 'სტერილური გარემო', 'Sterile Environment', 'Стерильная среда' ), dc_text( 'სტერილიზაციის მკაცრი პროტოკოლები', 'Strict sterilisation protocols', 'Строгие протоколы стерилизации' ) ),
+        array( dc_text( 'ინდივიდუალური მიდგომა', 'Individual Approach', 'Индивидуальный подход' ), dc_text( 'თითოეული პაციენტი განსაკუთრებულია', 'Every patient is special', 'Каждый пациент особенный' ) ),
+        array( dc_text( 'მოქნილი განრიგი', 'Flexible Schedule', 'Гибкий график' ), dc_text( 'შაბათ-კვირასაც ვმუშაობთ', 'Open on weekends too', 'Работаем в выходные' ) ),
+      ) as $f ) : ?>
+      <li><strong><?php echo esc_html( $f[0] ); ?></strong><span><?php echo esc_html( $f[1] ); ?></span></li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+
 <!-- SERVICES & PRICES + PROCESS -->
 <section class="hp-section hp-section--white hp-section--line" id="services">
   <div class="container hp-two">
@@ -168,7 +195,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
       <h2 class="hp-h2"><?php echo esc_html( dc_text( 'სერვისები და ფასები', 'Services and prices', 'Услуги и цены' ) ); ?></h2>
       <ul class="hp-prices">
         <?php foreach ( dentogroup_hp_services() as $key => $s ) :
-          $p = dentogroup_hp_mod( 'dg_price_' . $key ); ?>
+          $p = dentogroup_hp_price( dentogroup_hp_mod( 'dg_price_' . $key ) ); ?>
         <li><span><?php echo esc_html( $s[ $lang ] ?? $s['ka'] ); ?></span>
           <?php if ( $p ) : ?><b><?php echo esc_html( $p ); ?></b>
           <?php else : ?><a href="<?php echo esc_attr( $tel ); ?>"><?php echo esc_html( dc_text( 'ფასი — ზარით', 'Price by phone', 'Цена по телефону' ) ); ?></a><?php endif; ?>
@@ -177,6 +204,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
         <li><span><?php echo esc_html( dc_text( 'გადაუდებელი დახმარება 24/7', 'Emergency care 24/7', 'Неотложная помощь 24/7' ) ); ?></span>
           <a href="<?php echo esc_attr( $tel ); ?>" class="hp-link"><?php echo esc_html( dc_text( 'დარეკეთ ახლავე', 'Call now', 'Звоните сейчас' ) ); ?></a></li>
       </ul>
+      <a class="hp-link hp-more" href="<?php echo esc_url( home_url( '/services' ) ); ?>"><?php echo esc_html( dc_text( 'ყველა სერვისი →', 'All services →', 'Все услуги →' ) ); ?></a>
     </div>
     <div>
       <h2 class="hp-h2"><?php echo esc_html( dc_text( 'როგორ მიმდინარეობს', 'How it works', 'Как это проходит' ) ); ?></h2>
@@ -215,6 +243,11 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
         <button type="submit" class="hp-btn hp-btn--dark hp-btn--block"><?php echo esc_html( dc_text( 'გადმომირეკეთ 10 წუთში', 'Call me back in 10 minutes', 'Перезвоните через 10 минут' ) ); ?></button>
         <p class="hp-callback__status" role="status" aria-live="polite" hidden></p>
       </form>
+
+      <details class="hp-fullbook">
+        <summary><?php echo esc_html( dc_text( 'ან აირჩიეთ თარიღი და დრო თავად', 'Or choose a date and time yourself', 'Или выберите дату и время сами' ) ); ?></summary>
+        <?php get_template_part( 'template-parts/booking', 'form' ); ?>
+      </details>
     </div>
     <div class="hp-contact__map">
       <?php if ( get_theme_mod( 'dg_show_map', 1 ) ) : dentogroup_render_map(); endif; ?>

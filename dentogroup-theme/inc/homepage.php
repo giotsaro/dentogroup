@@ -45,11 +45,13 @@ function dentogroup_hp_mod( $key, $default = '' ) {
     return trim( (string) get_theme_mod( $key, $default ) );
 }
 
-/** Per-language theme mod: tries key_{lang}, falls back to key_ka. */
+/**
+ * Per-language theme mod (key_ka / key_en / key_ru). No fallback to Georgian:
+ * an untranslated field stays empty, so the en/ru page never shows Georgian text
+ * (an offer without a title in that language is simply not shown there).
+ */
 function dentogroup_hp_mod_l( $key ) {
-    $lang = dentogroup_get_current_language();
-    $v = dentogroup_hp_mod( $key . '_' . $lang );
-    return $v !== '' ? $v : dentogroup_hp_mod( $key . '_ka' );
+    return dentogroup_hp_mod( $key . '_' . dentogroup_get_current_language() );
 }
 
 function dentogroup_phone_href() {
@@ -89,18 +91,18 @@ function dentogroup_hp_customize( $wp_customize ) {
 
     // Offer
     $wp_customize->add_section( 'dg_hp_offer', array( 'title' => 'შეთავაზება', 'panel' => 'dg_hp',
-        'description' => 'სექცია გამოჩნდება მხოლოდ მაშინ, როცა სათაური შევსებულია.' ) );
+        'description' => 'სექცია გამოჩნდება მხოლოდ მაშინ, როცა სათაური შევსებულია — თითოეულ ენაზე ცალკე. შეავსეთ EN და RU ველებიც, თორემ ინგლისურ/რუსულ გვერდზე შეთავაზება არ გამოჩნდება.' ) );
     foreach ( array( 'ka' => 'ქართ.', 'en' => 'EN', 'ru' => 'RU' ) as $l => $n ) {
         $text( 'dg_hp_offer', 'dg_offer_title_' . $l, "სათაური ($n) — მაგ. პირველი კონსულტაცია + პანორამული რენტგენი" );
         $text( 'dg_hp_offer', 'dg_offer_note_' . $l, "ქვეტექსტი ($n)" );
         $text( 'dg_hp_offer', 'dg_offer_until_' . $l, "ვადა ($n) — მაგ. 31 იანვრამდე" );
     }
-    $text( 'dg_hp_offer', 'dg_offer_price', 'ფასი, ₾ (მაგ. 49)' );
+    $text( 'dg_hp_offer', 'dg_offer_price', 'ფასი, ₾ (მხოლოდ რიცხვი, მაგ. 49)' );
     $text( 'dg_hp_offer', 'dg_offer_old_price', 'ძველი ფასი, ₾ (არასავალდებულო)' );
 
     // Prices
     $wp_customize->add_section( 'dg_hp_prices', array( 'title' => 'სერვისების ფასები', 'panel' => 'dg_hp',
-        'description' => 'მაგ. "50 ₾-დან". ცარიელი ველის ნაცვლად გამოჩნდება „ფასი — ზარით“.' ) );
+        'description' => 'ჩაწერეთ მხოლოდ რიცხვი (მაგ. 50) — საიტი თავად აჩვენებს „50 ₾-დან“ / „from 50 ₾“ / „от 50 ₾“. ცარიელი ველის ნაცვლად გამოჩნდება „ფასი — ზარით“.' ) );
     foreach ( dentogroup_hp_services() as $key => $s ) {
         $text( 'dg_hp_prices', 'dg_price_' . $key, $s['ka'] );
     }
@@ -120,6 +122,16 @@ function dentogroup_hp_customize( $wp_customize ) {
     }
 }
 add_action( 'customize_register', 'dentogroup_hp_customize', 30 );
+
+/** "40" → "from 40 ₾" in the current language; any other text is shown as typed. */
+function dentogroup_hp_price( $v ) {
+    $v = trim( (string) $v );
+    if ( $v === '' ) return '';
+    if ( preg_match( '/^\d+([.,]\d+)?$/', $v ) ) {
+        return sprintf( dc_text( '%s ₾-დან', 'from %s ₾', 'от %s ₾' ), $v );
+    }
+    return $v;
+}
 
 /** Services shown in the "Services & prices" list. */
 function dentogroup_hp_services() {

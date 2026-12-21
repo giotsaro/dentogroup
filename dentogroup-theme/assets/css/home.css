@@ -149,6 +149,14 @@
 .hp-faq p { font-size: 14px; margin: 6px 0 0; color: var(--hp-muted); line-height: 1.5; }
 .hp-faq b { color: var(--hp-ink); }
 
+/* ── About ──────────────────────────────────────────────── */
+.hp-features { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.hp-features li { background: #fff; border: 1px solid var(--hp-line); border-radius: var(--hp-radius); padding: 18px; display: flex; flex-direction: column; gap: 4px; }
+.hp-features li::before { content: "✓"; width: 28px; height: 28px; border-radius: 50%; background: var(--hp-mint); color: var(--hp-accent); display: grid; place-items: center; font-weight: 700; margin-bottom: 8px; }
+.hp-features strong { font-size: 15px; color: var(--hp-ink); }
+.hp-features span { font-size: 13px; color: var(--hp-muted); }
+.hp-more { display: inline-block; margin-top: 16px; }
+
 /* ── Contact ────────────────────────────────────────────── */
 .hp-contact { scroll-margin-top: 70px; }
 .hp-contact__info { color: var(--hp-muted); font-size: 14px; line-height: 1.7; margin: 18px 0 22px; }
@@ -164,6 +172,11 @@
 .hp-callback__status.is-success { color: var(--hp-green); }
 .hp-callback__status.is-error { color: #b3261e; }
 
+.hp-fullbook { margin-top: 14px; background: #fff; border: 1px solid var(--hp-line); border-radius: var(--hp-radius); padding: 14px 20px; }
+.hp-fullbook summary { cursor: pointer; font-weight: 600; color: var(--hp-green); font-size: 14px; }
+.hp-fullbook[open] summary { margin-bottom: 16px; }
+.hp-fullbook .form-label { color: var(--hp-ink); }
+
 /* ── Mobile call bar ────────────────────────────────────── */
 .hp-callbar { display: none; }
 
@@ -174,6 +187,7 @@
   .hp-hero__media { order: -1; min-height: 0; aspect-ratio: 16 / 10; }
   .hp-hero__actions .hp-btn { flex: 1 1 100%; }
   .hp-cases { grid-template-columns: 1fr; }
+  .hp-features { grid-template-columns: 1fr 1fr; }
   .hp-doctors { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .hp-section { padding: 52px 0; }
   .hp-head-open { display: none; }
