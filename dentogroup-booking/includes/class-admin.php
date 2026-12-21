@@ -364,7 +364,7 @@ class DGB_Admin {
                 <div>
                   <label style="font-size:12px;font-weight:600;display:block;margin-bottom:4px">
                     HTML ტექსტი
-                    <span style="font-weight:400;color:#999;font-size:11px"> — ცვლადები: {{name}} {{phone}} {{phone_tel}} {{email}} {{date}} {{time}} {{service}} {{doctor}} {{note}} {{addr}} {{maps_url}} {{ics_url}} {{clinic_phone}} {{clinic_tel}} {{admin_url}}. ლოგო და ფუტერი ავტომატურად ემატება.</span>
+                    <span style="font-weight:400;color:#999;font-size:11px"> — ცვლადები: {{name}} {{first_name}} {{phone}} {{phone_tel}} {{email}} {{date}} {{time}} {{service}} {{doctor}} {{note}} {{addr}} {{maps_url}} {{ics_url}} {{clinic_phone}} {{clinic_tel}} {{admin_url}}. ლოგო და ფუტერი ავტომატურად ემატება.</span>
                   </label>
                   <textarea id="dgb-tpl-body" rows="12" class="large-text"
                             style="font-family:monospace;font-size:12px;width:100%"

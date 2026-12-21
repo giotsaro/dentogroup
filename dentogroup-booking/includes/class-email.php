@@ -224,7 +224,7 @@ class DGB_Email {
         if($type === 'reminder'){
             return [
                 'subject' => $t['rem_subj'],
-                'body'    => '<h1 style="'.$h.'">⏰ '.$t['hi'].', {{name}}!</h1>'
+                'body'    => '<h1 style="'.$h.'">⏰ '.$t['hi'].', {{first_name}}!</h1>'
                     .'<p style="'.$p.'">'.$t['rem_txt'].'</p>'
                     .$details
                     .'<p style="margin:0"><a href="{{maps_url}}" style="'.$blue.'">📍 '.$t['map'].'</a>'
@@ -235,7 +235,7 @@ class DGB_Email {
         // confirmed (default)
         return [
             'subject' => $t['conf_subj'],
-            'body'    => '<h1 style="'.$h.'">'.$t['hi'].', {{name}}! 👋</h1>'
+            'body'    => '<h1 style="'.$h.'">'.$t['hi'].', {{first_name}}! 👋</h1>'
                 .'<p style="'.$p.'">'.$t['conf_txt'].'</p>'
                 .$details
                 .'<p style="margin:0"><a href="{{ics_url}}" style="'.$blue.'">📅 '.$t['cal'].'</a>'
@@ -263,6 +263,12 @@ class DGB_Email {
         return get_option('dgb_clinic_address', get_theme_mod('dg_address','V.Bochorishvili 24, Tbilisi'));
     }
 
+    // "ნინო გელაშვილი" → "ნინო" (patient emails greet by first name)
+    private static function first_name($full){
+        $parts = preg_split('/\s+/u', trim((string)$full));
+        return $parts[0] ?? '';
+    }
+
     // "+995 599 20 33 55" → "tel:+995599203355"
     private static function tel($phone){
         $digits = preg_replace('/[^\d+]/', '', (string)$phone);
@@ -278,6 +284,7 @@ class DGB_Email {
         $langs = ['ka'=>'ქართული','en'=>'English','ru'=>'Русский'];
         $map = [
             '{{name}}'         => $e($booking['patient_name']??''),
+            '{{first_name}}'   => $e(self::first_name($booking['patient_name']??'')),
             '{{phone}}'        => $e($booking['phone']??''),
             '{{phone_tel}}'    => $u(self::tel($booking['phone']??''), ['tel']),
             '{{email}}'        => $e(($booking['email']??'') ?: '—'),
