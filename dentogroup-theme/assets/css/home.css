@@ -175,6 +175,17 @@
 .hp-fullbook summary { cursor: pointer; font-weight: 600; color: var(--hp-green); font-size: 14px; }
 .hp-fullbook[open] summary { margin-bottom: 16px; }
 .hp-fullbook .form-label { color: var(--hp-ink); }
+.hp-fullbook .booking-form .form-control {
+  background: #fff; border: 1px solid var(--hp-line); color: var(--hp-ink);
+}
+.hp-fullbook .booking-form .form-control::placeholder { color: var(--hp-muted); opacity: 1; }
+.hp-fullbook .booking-form .form-control:focus {
+  background: #fff; border-color: var(--hp-green); box-shadow: 0 0 0 3px rgba(0,0,0,.06); outline: none;
+}
+.hp-fullbook .booking-form .form-control option { background: #fff; color: var(--hp-ink); }
+.hp-fullbook .booking-form input[type="date"]::-webkit-calendar-picker-indicator { filter: none; opacity: .7; }
+.hp-fullbook .consent-label { color: var(--hp-muted); }
+.hp-fullbook .consent-label a { color: var(--hp-green); }
 
 /* ── Mobile call bar ────────────────────────────────────── */
 .hp-callbar { display: none; }
