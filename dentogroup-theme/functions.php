@@ -50,7 +50,7 @@ function dentogroup_scripts() {
         'ajaxUrl'     => admin_url('admin-ajax.php'),
         'nonce'       => wp_create_nonce('dentogroup_nonce'),
         'currentLang' => dentogroup_get_current_language(),
-        'pluginActive' => is_plugin_active('dentogroup-booking/dentogroup-booking.php'),
+        'pluginActive' => class_exists('DGB_API'),
         'apiBase'     => rest_url('dcb/v1/'),
         'strings'     => array(
             'bookingSuccess' => __('ვიზიტი წარმატებით დაჯავშნილია!','dentogroup'),
