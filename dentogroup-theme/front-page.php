@@ -211,7 +211,7 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
       <ol class="hp-steps">
         <li><strong><?php echo esc_html( dc_text( 'დარეკეთ', 'Call us', 'Позвоните' ) ); ?></strong>
           <span><?php echo esc_html( dc_text( 'ადმინისტრატორი მოგისმენთ და შესაფერის ექიმთან ჩაგწერთ.', 'An administrator listens and books you with the right doctor.', 'Администратор выслушает и запишет к нужному врачу.' ) ); ?></span></li>
-        <li><strong><?php echo esc_html( dc_text( 'კონსულტაცია და 3D სკანი', 'Consultation and 3D scan', 'Консультация и 3D-скан' ) ); ?></strong>
+        <li><strong><?php echo esc_html( dc_text( 'კონსულტაცია და 3D სკანირება', 'Consultation and 3D scanning', 'Консультация и 3D-сканирование' ) ); ?></strong>
           <span><?php echo esc_html( dc_text( 'ექიმი გაგსინჯავთ და ციფრული დიაგნოსტიკით ზუსტ სურათს დაინახავს.', 'The doctor examines you and gets a precise picture with digital diagnostics.', 'Врач осмотрит вас и получит точную картину с помощью цифровой диагностики.' ) ); ?></span></li>
         <li><strong><?php echo esc_html( dc_text( 'გეგმა და ფასი წერილობით', 'Plan and price in writing', 'План и цена письменно' ) ); ?></strong>
           <span><?php echo esc_html( dc_text( 'მიიღებთ მკურნალობის გეგმას და ღირებულებას. გადაწყვეტილებას თქვენ იღებთ — ზეწოლის გარეშე.', 'You get the treatment plan and cost. You decide — no pressure.', 'Вы получите план лечения и стоимость. Решение за вами — без давления.' ) ); ?></span></li>
