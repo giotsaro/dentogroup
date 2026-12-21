@@ -160,10 +160,11 @@ class DGB_Admin {
         if(empty($_FILES['csv_file']['tmp_name'])) return ['success'=>false,'message'=>'ფაილი არ არის'];
         $h=fopen($_FILES['csv_file']['tmp_name'],'r');
         if(!$h) return ['success'=>false,'message'=>'ფაილის გახსნა ვერ მოხდა'];
-        $header=array_map('strtolower',array_map('trim',fgetcsv($h)));
-        if(!$header) return ['success'=>false,'message'=>'CSV ცარიელია'];
+        $header=fgetcsv($h, null, ',', '"', '\\');
+        if(!$header){ fclose($h); return ['success'=>false,'message'=>'CSV ცარიელია']; }
+        $header=array_map('strtolower',array_map('trim',$header));
         $imp=0; $skip=0;
-        while(($row=fgetcsv($h))!==false){
+        while(($row=fgetcsv($h, null, ',', '"', '\\'))!==false){
             if(count($row)!==count($header)){$skip++;continue;}
             $data=array_map('trim',array_combine($header,$row));
             if(empty($data['patient_name'])||empty($data['phone'])||empty($data['date'])){$skip++;continue;}
@@ -677,7 +678,7 @@ class DGB_Admin {
         if(!$handle) return ['success'=>false,'message'=>'ფაილის გახსნა ვერ მოხდა'];
 
         // Read header row
-        $header = fgetcsv($handle);
+        $header = fgetcsv($handle, null, ',', '"', '\\');
         if(!$header) return ['success'=>false,'message'=>'CSV ფაილი ცარიელია'];
 
         // Normalize header
@@ -688,7 +689,7 @@ class DGB_Admin {
         }
 
         $imported = 0; $skipped = 0; $errors = []; $row_num = 1;
-        while(($row = fgetcsv($handle)) !== false){
+        while(($row = fgetcsv($handle, null, ',', '"', '\\')) !== false){
             $row_num++;
             if(count($row) !== count($header)){$skipped++;continue;}
             $data = array_combine($header, $row);

@@ -8,25 +8,26 @@ class DGB_DB {
         $ch = $wpdb->get_charset_collate();
 
 
-        $sql = "CREATE TABLE IF NOT EXISTS {$t} (
-            id           BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-            patient_name VARCHAR(120) NOT NULL,
-            phone        VARCHAR(40)  NOT NULL,
-            email        VARCHAR(160) DEFAULT '',
-            service      VARCHAR(160) DEFAULT '',
-            doctor       VARCHAR(120) DEFAULT '',
-            date         DATE         NOT NULL,
-            time         VARCHAR(10)  NOT NULL,
-            status       VARCHAR(20)  NOT NULL DEFAULT 'pending',
-            note         TEXT         DEFAULT '',
-            lang         VARCHAR(5)   DEFAULT 'ka',
-            remind_sent  TINYINT(1)   DEFAULT 0,
-            created_at   DATETIME     DEFAULT CURRENT_TIMESTAMP,
-            updated_at   DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-            PRIMARY KEY (id),
-            INDEX idx_date   (date),
-            INDEX idx_status (status),
-            INDEX idx_dt     (date, time)
+        // dbDelta format: "CREATE TABLE", "KEY", two spaces after PRIMARY KEY
+        $sql = "CREATE TABLE {$t} (
+            id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+            patient_name varchar(120) NOT NULL,
+            phone varchar(40) NOT NULL,
+            email varchar(160) DEFAULT '',
+            service varchar(160) DEFAULT '',
+            doctor varchar(120) DEFAULT '',
+            date date NOT NULL,
+            time varchar(10) NOT NULL,
+            status varchar(20) NOT NULL DEFAULT 'pending',
+            note text,
+            lang varchar(5) DEFAULT 'ka',
+            remind_sent tinyint(1) DEFAULT 0,
+            created_at datetime DEFAULT CURRENT_TIMESTAMP,
+            updated_at datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY idx_date (date),
+            KEY idx_status (status),
+            KEY idx_dt (date,time)
         ) {$ch};";
 
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
@@ -37,11 +38,11 @@ class DGB_DB {
 
         // Rate limiting ცხრილი
         $rt   = $wpdb->prefix . 'dg_rate_limit';
-        $sql2 = "CREATE TABLE IF NOT EXISTS {$rt} (
-            ip         VARCHAR(45) NOT NULL,
-            attempts   TINYINT UNSIGNED DEFAULT 1,
-            window_end DATETIME NOT NULL,
-            PRIMARY KEY (ip)
+        $sql2 = "CREATE TABLE {$rt} (
+            ip varchar(45) NOT NULL,
+            attempts tinyint(3) unsigned DEFAULT 1,
+            window_end datetime NOT NULL,
+            PRIMARY KEY  (ip)
         ) {$ch};";
 
         $delta_result2 = dbDelta( $sql2 );
@@ -51,12 +52,12 @@ class DGB_DB {
 
         // Working hours table
         $wh = $wpdb->prefix . 'dg_working_hours';
-        $sql3 = "CREATE TABLE IF NOT EXISTS {$wh} (
-            day     VARCHAR(16) NOT NULL,
-            open    VARCHAR(5)  NOT NULL,
-            close   VARCHAR(5)  NOT NULL,
-            enabled TINYINT(1)  NOT NULL DEFAULT 0,
-            PRIMARY KEY (day)
+        $sql3 = "CREATE TABLE {$wh} (
+            day varchar(16) NOT NULL,
+            open varchar(5) NOT NULL,
+            close varchar(5) NOT NULL,
+            enabled tinyint(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY  (day)
         ) {$ch};";
         $delta_result3 = dbDelta( $sql3 );
 
@@ -80,14 +81,18 @@ class DGB_DB {
 
     public static function ensure_working_hours_table() {
         global $wpdb;
-        $ch = $wpdb->get_charset_collate();
         $wh = $wpdb->prefix . 'dg_working_hours';
-        $sql = "CREATE TABLE IF NOT EXISTS {$wh} (
-            day     VARCHAR(16) NOT NULL,
-            open    VARCHAR(5)  NOT NULL,
-            close   VARCHAR(5)  NOT NULL,
-            enabled TINYINT(1)  NOT NULL DEFAULT 0,
-            PRIMARY KEY (day)
+        // Cheap check first: dbDelta runs several queries per call
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wh ) ) === $wh ) {
+            return;
+        }
+        $ch = $wpdb->get_charset_collate();
+        $sql = "CREATE TABLE {$wh} (
+            day varchar(16) NOT NULL,
+            open varchar(5) NOT NULL,
+            close varchar(5) NOT NULL,
+            enabled tinyint(1) NOT NULL DEFAULT 0,
+            PRIMARY KEY  (day)
         ) {$ch};";
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         dbDelta( $sql );
