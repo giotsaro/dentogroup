@@ -60,7 +60,7 @@
 .hp-btn--lg { padding: 15px 24px; font-size: 16px; }
 .hp-btn--block { width: 100%; }
 .hp-btn[disabled] { opacity: .6; cursor: wait; }
-.hp-link { color: var(--hp-green); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.hp-link { color: var(--hp-green); font-weight: 600; font-size: 14px; text-decoration: none; }
 .hp-link:hover { color: var(--hp-green-dark); }
 
 .hp-section { padding: 72px 0; background: var(--hp-bg); }
