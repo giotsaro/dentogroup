@@ -1,7 +1,7 @@
 <?php
 /**
  * Front Page Template (2026 redesign)
- * Content that only the clinic can supply (Google rating, offer, prices,
+ * Content that only the clinic can supply (offer, prices,
  * before/after photos) comes from Appearance → Customize → "მთავარი გვერდი".
  * Sections without that content stay hidden instead of showing placeholders.
  * @package DentoGroup
@@ -12,18 +12,12 @@ $lang        = dentogroup_get_current_language();
 $phone_short = dentogroup_phone_short();
 $tel         = dentogroup_phone_href();
 $hero_image  = get_theme_mod( 'dg_hero_image', '' );
-$rating      = dentogroup_hp_mod( 'dg_google_rating' );
-$rev_count   = dentogroup_hp_mod( 'dg_google_reviews_count' );
-$reviews_url = dentogroup_reviews_url();
 
 $hours_line = dc_text(
     'ორშ–პარ 09:00–20:00 · შაბ–კვ 10:00–17:00 · გადაუდებელი — 24/7',
     'Mon–Fri 09:00–20:00 · Sat–Sun 10:00–17:00 · Emergency — 24/7',
     'Пн–Пт 09:00–20:00 · Сб–Вс 10:00–17:00 · Неотложная — 24/7'
 );
-
-// Real patient reviews (Testimonials in wp-admin). No invented fallbacks.
-$reviews = get_posts( array( 'post_type' => 'dc_testimonial', 'posts_per_page' => 3, 'post_status' => 'publish' ) );
 
 $doctors = new WP_Query( array( 'post_type' => 'dc_doctor', 'posts_per_page' => -1, 'post_status' => 'publish', 'orderby' => 'menu_order', 'order' => 'ASC' ) );
 
@@ -80,50 +74,9 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
           <svg viewBox="0 0 200 240" fill="none" aria-hidden="true"><path d="M60 70C60 50 75 38 100 38C125 38 140 50 140 70C140 86 132 98 124 106L116 160C116 167 109 174 100 174C91 174 84 167 84 160L76 106C68 98 60 86 60 70Z" fill="rgba(255,255,255,.55)" stroke="rgba(255,255,255,.9)" stroke-width="2"/></svg>
         <?php endif; ?>
       </div>
-      <?php if ( $reviews ) : $r0 = $reviews[0]; ?>
-      <figure class="hp-float-review">
-        <div class="hp-float-review__head"><span class="hp-g">G</span><?php echo dentogroup_stars( get_post_meta( $r0->ID, '_dc_rating', true ) ?: 5 ); ?><span>Google</span></div>
-        <blockquote>„<?php echo esc_html( wp_trim_words( wp_strip_all_tags( $r0->post_content ), 12, '…' ) ); ?>“</blockquote>
-        <figcaption><?php echo esc_html( get_the_title( $r0 ) ); ?></figcaption>
-      </figure>
-      <?php endif; ?>
     </div>
   </div>
 </section>
-
-<?php if ( $reviews ) : ?>
-<!-- GOOGLE REVIEWS -->
-<section class="hp-section hp-section--white" id="reviews">
-  <div class="container">
-    <div class="hp-head hp-head--split">
-      <div>
-        <h2 class="hp-h2"><?php echo esc_html( dc_text( 'რას წერენ პაციენტები Google-ზე', 'What patients say on Google', 'Что пишут пациенты в Google' ) ); ?></h2>
-        <?php if ( $rating ) : ?>
-        <p class="hp-rating"><strong><?php echo esc_html( $rating ); ?></strong> <?php echo dentogroup_stars( $rating ); ?>
-          <?php if ( $rev_count ) : ?><span><?php echo esc_html( $rev_count . ' ' . dc_text( 'შეფასება', 'reviews', 'отзывов' ) ); ?></span><?php endif; ?></p>
-        <?php endif; ?>
-      </div>
-      <a class="hp-link" href="<?php echo esc_url( $reviews_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( dc_text( 'ყველა შეფასება Google Maps-ზე →', 'All reviews on Google Maps →', 'Все отзывы в Google Maps →' ) ); ?></a>
-    </div>
-    <div class="hp-reviews">
-      <?php foreach ( $reviews as $r ) :
-        $stars = get_post_meta( $r->ID, '_dc_rating', true ) ?: 5;
-        $role  = get_post_meta( $r->ID, '_dc_patient_role', true );
-        $name  = get_the_title( $r ); ?>
-      <article class="hp-review">
-        <header>
-          <span class="hp-avatar" aria-hidden="true"><?php echo esc_html( mb_substr( $name, 0, 1 ) ); ?></span>
-          <span class="hp-review__who"><strong><?php echo esc_html( $name ); ?></strong><?php if ( $role ) : ?><small><?php echo esc_html( $role ); ?></small><?php endif; ?></span>
-          <span class="hp-g" aria-label="Google">G</span>
-        </header>
-        <?php echo dentogroup_stars( $stars ); ?>
-        <p><?php echo esc_html( wp_trim_words( wp_strip_all_tags( $r->post_content ), 40, '…' ) ); ?></p>
-      </article>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
 
 <?php if ( $cases ) : ?>
 <!-- BEFORE / AFTER -->

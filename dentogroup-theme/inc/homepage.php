@@ -66,15 +66,6 @@ function dentogroup_whatsapp_href() {
     return 'https://wa.me/' . $n;
 }
 
-function dentogroup_reviews_url() {
-    return dentogroup_hp_mod( 'dg_google_reviews_url' ) ?: get_theme_mod( 'dg_map_place_url', 'https://maps.app.goo.gl/pF8eMAeUhUKx6ntN7' );
-}
-
-function dentogroup_stars( $n = 5 ) {
-    $n = max( 0, min( 5, (int) round( (float) $n ) ) );
-    return '<span class="hp-stars" aria-label="' . esc_attr( $n . '/5' ) . '">' . str_repeat( '★', $n ) . '</span>';
-}
-
 function dentogroup_icon_phone( $size = 18 ) {
     return '<svg width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>';
 }
@@ -92,12 +83,9 @@ function dentogroup_hp_customize( $wp_customize ) {
         $wp_customize->add_control( new WP_Customize_Image_Control( $wp_customize, $key, array( 'label' => $label, 'section' => $section ) ) );
     };
 
-    // Google rating & contact extras
-    $wp_customize->add_section( 'dg_hp_google', array( 'title' => 'Google რეიტინგი და WhatsApp', 'panel' => 'dg_hp' ) );
-    $text( 'dg_hp_google', 'dg_google_rating', 'Google რეიტინგი (მაგ. 4.9)' );
-    $text( 'dg_hp_google', 'dg_google_reviews_count', 'შეფასებების რაოდენობა (მაგ. 120)' );
-    $text( 'dg_hp_google', 'dg_google_reviews_url', 'ბმული Google Maps-ის შეფასებებზე', '', 'url' );
-    $text( 'dg_hp_google', 'dg_whatsapp', 'WhatsApp ნომერი (ცარიელი = მთავარი ტელეფონი)' );
+    // Contact extras
+    $wp_customize->add_section( 'dg_hp_contact', array( 'title' => 'WhatsApp', 'panel' => 'dg_hp' ) );
+    $text( 'dg_hp_contact', 'dg_whatsapp', 'WhatsApp ნომერი (ცარიელი = მთავარი ტელეფონი)' );
 
     // Offer
     $wp_customize->add_section( 'dg_hp_offer', array( 'title' => 'შეთავაზება', 'panel' => 'dg_hp',
