@@ -211,7 +211,7 @@ function dentogroup_customize_register($wp_customize){
     $wp_customize->add_setting('dg_hero_image',array('default'=>'','sanitize_callback'=>'esc_url_raw'));
     $wp_customize->add_control(new WP_Customize_Image_Control($wp_customize,'dg_hero_image',array(
         'label'=>'Hero ფოტო','description'=>'რეკომენდებული: 800×600px','section'=>'dg_hero')));
-    $wp_customize->add_setting('dg_hero_badge',array('default'=>dc_text('ISO 9001 სერტიფიცირებული','ISO 9001 Certified','Сертифицировано ISO 9001'),'sanitize_callback'=>'sanitize_text_field'));
+    $wp_customize->add_setting('dg_hero_badge',array('default'=>'','sanitize_callback'=>'sanitize_text_field'));
     $wp_customize->add_control('dg_hero_badge',array('label'=>'Badge ტექსტი','section'=>'dg_hero','type'=>'text'));
     $wp_customize->add_setting('dg_hero_title_ka',array('default'=>'თქვენი ღიმილი — ჩვენი სიამაყე','sanitize_callback'=>'sanitize_text_field'));
     $wp_customize->add_control('dg_hero_title_ka',array('label'=>'სათაური (KA)','section'=>'dg_hero','type'=>'text'));

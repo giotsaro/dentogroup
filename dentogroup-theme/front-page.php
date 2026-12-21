@@ -60,7 +60,6 @@ $offer_title = dentogroup_hp_mod_l( 'dg_offer_title' );
       <p class="hp-hero__note"><?php echo esc_html( dc_text( 'ზარს უპასუხებს ადმინისტრატორი · ', 'An administrator answers · ', 'Ответит администратор · ' ) . $hours_line ); ?></p>
 
       <ul class="hp-chips">
-        <li>ISO 9001</li>
         <li><?php echo esc_html( dc_text( '3D სკანირება და ციფრული რენტგენი', '3D scanning and digital X-ray', '3D-сканирование и цифровой рентген' ) ); ?></li>
         <li><?php echo esc_html( dc_text( 'შაბათ-კვირასაც ვმუშაობთ', 'Open on weekends', 'Работаем в выходные' ) ); ?></li>
       </ul>
