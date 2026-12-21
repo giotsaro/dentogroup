@@ -35,17 +35,23 @@ add_action( 'after_setup_theme', 'dentogroup_setup' );
 function dentogroup_content_width() { $GLOBALS['content_width'] = 1200; }
 add_action( 'after_setup_theme', 'dentogroup_content_width', 0 );
 
+/** Asset version = file modified time, so browsers fetch fresh CSS/JS after each deploy. */
+function dentogroup_asset_ver( $rel ) {
+    $path = DENTOGROUP_DIR . $rel;
+    return file_exists( $path ) ? (string) filemtime( $path ) : DENTOGROUP_VERSION;
+}
+
 // ── Enqueue ───────────────────────────────────────────────────────────────────
 function dentogroup_scripts() {
     wp_enqueue_style( 'dentogroup-fonts',
         'https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap',
         array(), null );
-    wp_enqueue_style( 'dentogroup-style',   get_stylesheet_uri(), array('dentogroup-fonts'), DENTOGROUP_VERSION );
-    wp_enqueue_style( 'dentogroup-header',  DENTOGROUP_URI . '/assets/css/header.css',     array('dentogroup-style'), DENTOGROUP_VERSION );
-    wp_enqueue_style( 'dentogroup-hero',    DENTOGROUP_URI . '/assets/css/hero.css',       array('dentogroup-style'), DENTOGROUP_VERSION );
-    wp_enqueue_style( 'dentogroup-components', DENTOGROUP_URI . '/assets/css/components.css', array('dentogroup-style'), DENTOGROUP_VERSION );
-    wp_enqueue_script( 'dentogroup-main',   DENTOGROUP_URI . '/assets/js/main.js',              array(), DENTOGROUP_VERSION, true );
-    wp_enqueue_script( 'dentogroup-lang',   DENTOGROUP_URI . '/assets/js/language-switcher.js', array('dentogroup-main'), DENTOGROUP_VERSION, true );
+    wp_enqueue_style( 'dentogroup-style',   get_stylesheet_uri(), array('dentogroup-fonts'), dentogroup_asset_ver( '/style.css' ) );
+    wp_enqueue_style( 'dentogroup-header',  DENTOGROUP_URI . '/assets/css/header.css',     array('dentogroup-style'), dentogroup_asset_ver( '/assets/css/header.css' ) );
+    wp_enqueue_style( 'dentogroup-hero',    DENTOGROUP_URI . '/assets/css/hero.css',       array('dentogroup-style'), dentogroup_asset_ver( '/assets/css/hero.css' ) );
+    wp_enqueue_style( 'dentogroup-components', DENTOGROUP_URI . '/assets/css/components.css', array('dentogroup-style'), dentogroup_asset_ver( '/assets/css/components.css' ) );
+    wp_enqueue_script( 'dentogroup-main',   DENTOGROUP_URI . '/assets/js/main.js',              array(), dentogroup_asset_ver( '/assets/js/main.js' ), true );
+    wp_enqueue_script( 'dentogroup-lang',   DENTOGROUP_URI . '/assets/js/language-switcher.js', array('dentogroup-main'), dentogroup_asset_ver( '/assets/js/language-switcher.js' ), true );
     wp_localize_script( 'dentogroup-main', 'dentogroupData', array(
         'ajaxUrl'     => admin_url('admin-ajax.php'),
         'nonce'       => wp_create_nonce('dentogroup_nonce'),
