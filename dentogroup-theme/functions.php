@@ -637,3 +637,6 @@ function dentogroup_booking_ajax_handler() {
 }
 add_action( 'wp_ajax_dentogroup_booking', 'dentogroup_booking_ajax_handler' );
 add_action( 'wp_ajax_nopriv_dentogroup_booking', 'dentogroup_booking_ajax_handler' );
+
+// ── Homepage redesign (2026) ──────────────────────────────────────────────────
+require_once DENTOGROUP_DIR . '/inc/homepage.php';

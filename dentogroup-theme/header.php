@@ -28,6 +28,9 @@
                     <span class="logo-main">Dento</span><span class="logo-accent">Group</span>
                 </a>
             <?php endif; ?>
+            <?php if ( is_front_page() ) : ?>
+                <span class="hp-logo-sub"><?php echo esc_html( dentogroup_address() ); ?></span>
+            <?php endif; ?>
         </div>
 
         <!-- Primary Navigation -->
@@ -45,6 +48,21 @@
 
         <!-- Header Right: Language Switcher + CTA + Hamburger -->
         <div class="header-right">
+            <?php if ( is_front_page() ) :
+                $hp_rating = dentogroup_hp_mod( 'dg_google_rating' );
+                $hp_count  = dentogroup_hp_mod( 'dg_google_reviews_count' ); ?>
+                <?php if ( $hp_rating ) : ?>
+                <a class="hp-head-rating" href="<?php echo esc_url( dentogroup_reviews_url() ); ?>" target="_blank" rel="noopener">
+                    <?php echo dentogroup_stars( $hp_rating ); ?> <b><?php echo esc_html( $hp_rating ); ?></b>
+                    <?php if ( $hp_count ) : ?><span><?php echo esc_html( $hp_count . ' ' . dc_text( 'შეფასება Google-ზე', 'Google reviews', 'отзывов в Google' ) ); ?></span><?php endif; ?>
+                </a>
+                <?php endif; ?>
+                <span class="hp-head-open" data-hp-open hidden></span>
+                <a href="<?php echo esc_attr( dentogroup_phone_href() ); ?>" class="hp-btn hp-btn--primary hp-head-call">
+                    <?php echo dentogroup_icon_phone( 16 ); ?><span><?php echo esc_html( dentogroup_phone_short() ); ?></span>
+                </a>
+            <?php endif; ?>
+
             <!-- Language Switcher -->
             <?php dentogroup_language_switcher(); ?>
 
