@@ -28,6 +28,9 @@
                     <span class="logo-main">Dento</span><span class="logo-accent">Group</span>
                 </a>
             <?php endif; ?>
+            <?php if ( is_front_page() ) : ?>
+                <span class="hp-logo-sub"><?php echo esc_html( dentogroup_address() ); ?></span>
+            <?php endif; ?>
         </div>
 
         <!-- Primary Navigation -->
@@ -45,6 +48,13 @@
 
         <!-- Header Right: Language Switcher + CTA + Hamburger -->
         <div class="header-right">
+            <?php if ( is_front_page() ) : ?>
+                <span class="hp-head-open" data-hp-open hidden></span>
+                <a href="<?php echo esc_attr( dentogroup_phone_href() ); ?>" class="hp-btn hp-btn--primary hp-head-call">
+                    <?php echo dentogroup_icon_phone( 16 ); ?><span><?php echo esc_html( dentogroup_phone_short() ); ?></span>
+                </a>
+            <?php endif; ?>
+
             <!-- Language Switcher -->
             <?php dentogroup_language_switcher(); ?>
 

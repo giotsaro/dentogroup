@@ -39,11 +39,6 @@
                         </a>
                         <?php endif; ?>
                     </div>
-
-                    <!-- ISO Badge -->
-                    <div class="iso-badge">
-                        <span class="badge badge-primary">✓ ISO 9001</span>
-                    </div>
                 </div>
 
                 <!-- Services Column -->
