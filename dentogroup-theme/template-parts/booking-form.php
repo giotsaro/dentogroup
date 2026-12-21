@@ -7,6 +7,7 @@ $plugin_active = is_plugin_active('dentogroup-booking/dentogroup-booking.php');
 ?>
 <form id="dentogroup-booking-form" class="booking-form" novalidate>
   <?php wp_nonce_field('dentogroup_booking_nonce','_booking_nonce'); ?>
+  <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
   <input type="hidden" name="lang" value="<?php echo esc_attr(dentogroup_get_current_language()); ?>">
 
   <div class="form-row form-row--2col">
@@ -151,11 +152,13 @@ $plugin_active = is_plugin_active('dentogroup-booking/dentogroup-booking.php');
       note:     form.querySelector('[name="note"]').value,
       lang:     form.querySelector('[name="lang"]').value,
       nonce:    form.querySelector('[name="_booking_nonce"]').value,
+      website:  form.querySelector('[name="website"]').value,
     };
 
     try {
+      // No X-WP-Nonce: the public endpoint needs no login, and a nonce made
+      // for another action makes WordPress reject the request (403).
       var headers = {'Content-Type':'application/json'};
-      if(window.dentogroupData && window.dentogroupData.nonce) headers['X-WP-Nonce'] = window.dentogroupData.nonce;
 
       var payload = usePlugin ? JSON.stringify(body) : JSON.stringify(Object.assign({action:'dentogroup_booking'},body));
       var r = await fetch(usePlugin ? API : '<?php echo esc_js(admin_url("admin-ajax.php")); ?>', {method:'POST',headers:headers,body:payload,credentials:'same-origin'});

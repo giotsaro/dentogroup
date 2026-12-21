@@ -7,6 +7,8 @@ class DGB_Cron {
     const HOOK = 'dgb_reminder_cron';
 
     public static function init(){
+        // The custom interval must exist before it is used to schedule.
+        add_filter('cron_schedules',[__CLASS__,'add_schedule']);
         add_action(self::HOOK, [__CLASS__,'run']);
         if(!wp_next_scheduled(self::HOOK)){
             wp_schedule_event(time(),'dgb_30min',self::HOOK);
@@ -15,7 +17,6 @@ class DGB_Cron {
         if(!wp_next_scheduled('dgb_cleanup_ics')){
             wp_schedule_event(time(),'daily','dgb_cleanup_ics');
         }
-        add_action('dgb_cleanup_ics',['DGB_Email','cleanup_ics']);
 
         // Daily pending booking cleanup (past-date pending bookings become cancelled)
         if(!wp_next_scheduled('dgb_pending_cleanup')){
@@ -23,7 +24,6 @@ class DGB_Cron {
         }
         add_action('dgb_pending_cleanup',[__CLASS__,'cleanup_pending']);
 
-        add_filter('cron_schedules',[__CLASS__,'add_schedule']);
         // Hook on booking confirmed
         add_action('dgb_booking_confirmed',[__CLASS__,'on_confirmed']);
     }
