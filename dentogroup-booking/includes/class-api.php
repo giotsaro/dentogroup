@@ -25,6 +25,16 @@ class DGB_API {
         register_rest_route($ns,'/stats',             ['methods'=>'GET',   'callback'=>[__CLASS__,'stats'],           'permission_callback'=>$auth]);
         register_rest_route($ns,'/wa-url/(?P<id>\d+)',['methods'=>'GET','callback'=>[__CLASS__,'wa_url'],'permission_callback'=>$auth]);
         register_rest_route($ns,'/working-hours',['methods'=>'GET','callback'=>[__CLASS__,'working_hours'],'permission_callback'=>'__return_true']);
+
+        // Email template editor (settings page)
+        register_rest_route($ns,'/email-template',[
+            ['methods'=>'GET',   'callback'=>[__CLASS__,'get_template'],   'permission_callback'=>$auth],
+            ['methods'=>'POST',  'callback'=>[__CLASS__,'save_template'],  'permission_callback'=>$auth],
+            ['methods'=>'DELETE','callback'=>[__CLASS__,'reset_template'], 'permission_callback'=>$auth],
+        ]);
+
+        // Calendar file for the patient (signed link from the confirmation email)
+        register_rest_route($ns,'/ics/(?P<id>\d+)',['methods'=>'GET','callback'=>[__CLASS__,'serve_ics'],'permission_callback'=>'__return_true']);
     }
 
     public static function auth(){ return current_user_can('manage_options'); }
@@ -105,9 +115,19 @@ class DGB_API {
 
     // ── Update ───────────────────────────────────────────────────────────────
     public static function update_booking(WP_REST_Request $req){
+        $id   = (int)$req['id'];
+        $old  = DGB_DB::get($id);
+        if(!$old) return new WP_Error('not_found','Not found',['status'=>404]);
         $data = $req->get_json_params()?:$req->get_params();
-        DGB_DB::update((int)$req['id'],$data);
-        return rest_ensure_response(['success'=>true,'data'=>(array)DGB_DB::get((int)$req['id'])]);
+        if(DGB_DB::update($id,$data) === false){
+            return new WP_Error('db','Failed to save',['status'=>500]);
+        }
+        $booking = (array)DGB_DB::get($id);
+        // Status changed to confirmed from the edit form → notify the patient
+        if($old->status !== 'confirmed' && ($booking['status']??'') === 'confirmed'){
+            do_action('dgb_booking_confirmed', $booking);
+        }
+        return rest_ensure_response(['success'=>true,'data'=>$booking]);
     }
 
     // ── Update status (triggers notifications if confirmed) ──────────────────
@@ -158,6 +178,7 @@ class DGB_API {
         $p    = $req->get_json_params()?:$req->get_params();
         $lang = sanitize_text_field($p['lang']??'ka');
         $type = sanitize_text_field($p['type']??'confirmed');
+        if(!self::valid_tpl($lang,$type)) return new WP_Error('invalid','Invalid template',['status'=>400]);
         $key  = DGB_Email::OPT_TPL_PREFIX.$lang.'_'.$type;
         update_option($key.'_subject', sanitize_text_field($p['subject']??''));
         update_option($key.'_body',    wp_kses_post($p['body']??''));
@@ -174,17 +195,20 @@ class DGB_API {
         return rest_ensure_response(['success'=>true,'subject'=>$def['subject'],'body'=>$def['body']]);
     }
 
+    private static function valid_tpl($lang,$type){
+        return in_array($lang,['ka','en','ru'],true) && in_array($type,['confirmed','reminder','admin_new'],true);
+    }
+
     // ── Serve ICS file ───────────────────────────────────────────────────────
     public static function serve_ics(WP_REST_Request $req){
         $id = (int)$req['id'];
         // Simple token verification: hash of booking id + secret
-        $token    = sanitize_text_field($req->get_param('t')?:'');
-        $expected = substr(md5($id.wp_salt('auth')),0,12);
-        if($token !== $expected){
+        $token = (string)($req->get_param('t')?:'');
+        if(!hash_equals(DGB_Email::ics_token($id), $token)){
             return new WP_Error('invalid','Invalid token',['status'=>403]);
         }
         $b = DGB_DB::get($id);
-        if(!$b) return new WP_Error('not_found','Not found',['status'=>404]);
+        if(!$b || $b->status === 'cancelled') return new WP_Error('not_found','Not found',['status'=>404]);
         $ics = DGB_Email::build_ics((array)$b);
         if(!$ics) return new WP_Error('ics','Could not generate ICS',['status'=>500]);
 

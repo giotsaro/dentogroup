@@ -628,7 +628,7 @@ class DGB_Admin {
               <p class="description" style="margin-bottom:20px">ჩაწერების იმპორტი CSV ფაილიდან. UTF-8 ფორმატი.</p>
 
               <!-- Download template -->
-              <a href="<?php echo esc_url(add_query_arg(['action'=>'dgb_export','type'=>'template'], admin_url('admin-post.php'))); ?>"
+              <a href="<?php echo esc_url(DGB_Export::url('template')); ?>"
                  class="button" style="margin-bottom:16px;display:inline-block">
                 ⬇ CSV შაბლონის ჩამოტვირთვა
               </a>

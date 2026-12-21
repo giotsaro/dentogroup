@@ -154,8 +154,9 @@ $plugin_active = is_plugin_active('dentogroup-booking/dentogroup-booking.php');
     };
 
     try {
+      // No X-WP-Nonce: the public endpoint needs no login, and a nonce made
+      // for another action makes WordPress reject the request (403).
       var headers = {'Content-Type':'application/json'};
-      if(window.dentogroupData && window.dentogroupData.nonce) headers['X-WP-Nonce'] = window.dentogroupData.nonce;
 
       var payload = usePlugin ? JSON.stringify(body) : JSON.stringify(Object.assign({action:'dentogroup_booking'},body));
       var r = await fetch(usePlugin ? API : '<?php echo esc_js(admin_url("admin-ajax.php")); ?>', {method:'POST',headers:headers,body:payload,credentials:'same-origin'});

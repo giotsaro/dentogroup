@@ -25,15 +25,15 @@ class DGB_Email {
 
     // ── Get admin recipients ─────────────────────────────────────────────────
     public static function get_admin_recipients(){
-        $list    = get_option('dgb_email_recipients','');
-        $enabled = get_option('dgb_email_recipients_enabled',[]);
+        // Saved by the settings page as [['email'=>..., 'enabled'=>0|1], ...]
+        $extra   = get_option('dgb_extra_emails',[]);
         $admin   = get_option('admin_email');
         $recipients = [];
         if(get_option('dgb_email_admin_enabled',1)) $recipients[] = $admin;
-        if($list){
-            $emails = array_map('trim', explode(',', $list));
-            foreach($emails as $i=>$em){
-                if(is_email($em) && !empty($enabled[$i])) $recipients[] = $em;
+        if(is_array($extra)){
+            foreach($extra as $row){
+                $em = $row['email'] ?? '';
+                if(is_email($em) && !empty($row['enabled'])) $recipients[] = $em;
             }
         }
         return array_unique(array_filter($recipients));
@@ -118,62 +118,41 @@ class DGB_Email {
     }
 
     /**
-     * Save ICS to upload dir, return URL + path
-     * File auto-deleted after appointment date via cron
+     * Signed token for the public ICS link (REST route dcb/v1/ics/{id}).
      */
-    public static function save_ics_file($booking){
-        $ics = self::build_ics($booking);
-        if(!$ics) return null;
-
-        $upload   = wp_upload_dir();
-        $dir      = trailingslashit($upload['basedir']).'dgb-ics/';
-        $base_url = trailingslashit($upload['baseurl']).'dgb-ics/';
-
-        if(!file_exists($dir)) wp_mkdir_p($dir);
-
-        // .htaccess: allow ICS to be served directly without PHP
-        $htaccess = $dir.'.htaccess';
-        if(!file_exists($htaccess)){
-            file_put_contents($htaccess,
-                "Options -Indexes\n".
-                "<FilesMatch \"\\.ics$\">\n".
-                "  Header set Content-Type \"text/calendar; charset=utf-8\"\n".
-                "  Header set Content-Disposition \"attachment; filename=dentogroup-appointment.ics\"\n".
-                "</FilesMatch>\n"
-            );
-        }
-
-        // Stable filename by booking ID — overwrites on re-confirm
-        $bid      = (int)($booking['id'] ?? 0);
-        $filename = $bid > 0
-            ? "appointment-{$bid}.ics"
-            : "appointment-".substr(md5(serialize($booking)),0,12).".ics";
-
-        $filepath = $dir.$filename;
-        file_put_contents($filepath, $ics);
-
-        return [
-            'url'  => $base_url.$filename, // Direct static file — works on iOS/Android
-            'path' => $filepath,
-            'date' => $booking['date'] ?? '',
-        ];
+    public static function ics_token($booking_id){
+        return hash_hmac('sha256', 'dgb-ics-'.(int)$booking_id, wp_salt('auth'));
     }
 
-    // Cron: cleanup expired ICS files
+    /**
+     * Write the ICS to a private temp file for the email attachment.
+     * The caller deletes it after sending. Nothing is stored in uploads,
+     * so patient data is never reachable by a guessable public URL.
+     */
+    private static function temp_ics_file($booking){
+        $ics = self::build_ics($booking);
+        if(!$ics) return null;
+        $tmp = wp_tempnam('dentogroup-appointment');
+        if(!$tmp) return null;
+        $path = $tmp.'.ics';
+        if(!@rename($tmp, $path)) $path = $tmp;
+        if(file_put_contents($path, $ics) === false){ @unlink($path); return null; }
+        return $path;
+    }
+
+    // Cron: remove the old public ICS folder that earlier versions created
+    // in uploads (it held patient names under guessable file names).
     public static function cleanup_ics(){
         $upload = wp_upload_dir();
-        $dir    = $upload['basedir'].'/dgb-ics/';
+        $dir    = trailingslashit($upload['basedir']).'dgb-ics/';
         if(!is_dir($dir)) return;
-        $today = strtotime(current_time('Y-m-d'));
-        foreach(glob($dir.'*.ics') as $file){
-            // Parse date from ICS DTSTART
-            $content = file_get_contents($file);
-            preg_match('/DTSTART:(\d{4})(\d{2})(\d{2})/',$content,$m);
-            if($m){
-                $file_date = mktime(0,0,0,(int)$m[2],(int)$m[3],(int)$m[1]);
-                if($file_date < $today) @unlink($file);
-            }
+        foreach((array)glob($dir.'*') as $file){
+            if(is_file($file)) @unlink($file);
         }
+        foreach(['.htaccess'] as $hidden){
+            if(file_exists($dir.$hidden)) @unlink($dir.$hidden);
+        }
+        @rmdir($dir);
     }
 
     // ── Default templates ────────────────────────────────────────────────────
@@ -313,25 +292,20 @@ class DGB_Email {
         $lang = $booking['lang']??'ka';
         $tpl  = self::get_template($lang,'confirmed');
 
-        // Generate ICS file (static URL) + REST API fallback URL
-        $ics_data  = self::save_ics_file($booking);
-        $bid       = (int)($booking['id']??0);
-        $api_token = $bid > 0 ? substr(md5($bid.wp_salt('auth')),0,12) : '';
-        $api_ics   = $bid > 0 ? rest_url("dcb/v1/ics/{$bid}?t={$api_token}") : '';
-
-        // Prefer static file URL; fall back to REST API URL
-        $ics_url   = ($ics_data && !empty($ics_data['url'])) ? $ics_data['url'] : $api_ics;
+        // Signed link to the ICS (REST route) + the same file as an attachment
+        $bid     = (int)($booking['id']??0);
+        $ics_url = $bid > 0 ? add_query_arg('t', self::ics_token($bid), rest_url("dcb/v1/ics/{$bid}")) : '';
 
         $subject = self::replace($tpl['subject'], $booking, $ics_url);
         $body    = self::replace($tpl['body'],    $booking, $ics_url);
 
         // Also attach ICS file directly (works on iOS/Android/Outlook)
-        $attachments = [];
-        if($ics_data && file_exists($ics_data['path'])){
-            $attachments[] = $ics_data['path'];
-        }
+        $ics_path    = self::temp_ics_file($booking);
+        $attachments = $ics_path ? [$ics_path] : [];
 
-        return self::send($booking['email'], $subject, $body, $attachments);
+        $sent = self::send($booking['email'], $subject, $body, $attachments);
+        if($ics_path) @unlink($ics_path);
+        return $sent;
     }
 
     // ── Send reminder ─────────────────────────────────────────────────────────

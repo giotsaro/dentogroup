@@ -158,7 +158,7 @@ class DGB_DB {
             $inserted = $wpdb->insert( $rt, [
                 'ip'         => $ip,
                 'attempts'   => 1,
-                'window_end' => date( 'Y-m-d H:i:s', strtotime( '+24 hours' ) ),
+                'window_end' => wp_date( 'Y-m-d H:i:s', time() + DAY_IN_SECONDS ),
             ] );
             if ( $inserted === false ) {
             }
@@ -196,7 +196,12 @@ class DGB_DB {
 
     public static function update( $id, $data ) {
         global $wpdb;
-        $clean = self::sanitize( $data );
+        // Partial update: only touch the fields that were sent, so an edit
+        // never resets e.g. the patient's language or status.
+        $clean = array_intersect_key( self::sanitize( (array) $data ), (array) $data );
+        if ( empty( $clean ) ) {
+            return 0;
+        }
         $clean['updated_at'] = current_time( 'mysql' );
 
 
@@ -229,7 +234,7 @@ class DGB_DB {
         }
 
         if ( $status === 'confirmed' && $old && $old->status !== 'confirmed' ) {
-            do_action( 'dgb_booking_confirmed', (array) $old + [ 'id' => $id, 'status' => 'confirmed' ] );
+            do_action( 'dgb_booking_confirmed', array_merge( (array) $old, [ 'id' => (int) $id, 'status' => 'confirmed' ] ) );
         }
 
         return true;
@@ -327,7 +332,8 @@ class DGB_DB {
         global $wpdb;
         $t    = dgb_get_table();
         $now  = current_time( 'Y-m-d H:i:s' );
-        $soon = date( 'Y-m-d H:i:s', strtotime( '+65 minutes' ) );
+        // Both bounds in the site's timezone (date() would give UTC).
+        $soon = wp_date( 'Y-m-d H:i:s', time() + 65 * MINUTE_IN_SECONDS );
 
         $sql     = $wpdb->prepare(
             "SELECT * FROM {$t} WHERE status='confirmed' AND remind_sent=0
